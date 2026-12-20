@@ -156,6 +156,7 @@
     <input type="search" id="search" placeholder="חיפוש מפלצת...">
     <label>רמה <input type="number" id="minLv" style="width:44px"> – <input type="number" id="maxLv" style="width:44px"></label>
     <label style="display:flex;align-items:center;gap:6px">HP מינימלי <input type="range" id="minHp" min="0" step="50" style="width:160px;direction:ltr"> <span id="minHpVal" style="min-width:48px;direction:ltr;color:var(--text)"></span></label>
+    <span class="status">ריחוף על מפלצת: מה חסר להטלה אחת פחות</span>
     <span class="status" id="runStatus"></span>
   </div>
   <div class="tablewrap">
@@ -326,13 +327,18 @@ const SCROLLS = {
   critDmg: [['Earring Crit. Damage', 1, 800000]],
 };
 
+// Meditation's Magic Attack by skill level. Lv14 = +18 and Lv20 = +25 were read in game, the rest is estimated.
+const MEDITATION_MAX = 20;
+const meditationMatk = lv => lv >= MEDITATION_MAX ? 25 : lv + 4;
+const meditationLevel = matk => matk >= 25 ? MEDITATION_MAX : Math.max(0, Math.min(MEDITATION_MAX - 1, matk - 4));
+
 // Each class keeps its own character (level, stats, buffs, what-if bonus, skills).
 const PLAYER_KEYS = ['level', 'int', 'matk', 'buffOn', 'buffMatk', 'critRate', 'critDmg', 'potion', 'whatInt', 'whatMatk', 'whatCritRate', 'whatCritDmg', 'skillLv'];
 const DEFAULT_PROFILES = {
-  il_wizard: { level: 47, int: 232, matk: 90, buffOn: true, buffMatk: 21, critRate: 7, critDmg: 26, potion: '', whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
-    skillLv: { energy_bolt: 2, magic_claw: 20, cold_beam: 30, thunder_bolt: 1 } },
-  // Shoshi20: Magic 198 (+18) = floor(190/2) + 85 + 18. The wizard's Meditation has since gone from +18 to +21.
-  cleric: { level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 21, critRate: 7, critDmg: 21, potion: '', whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
+  il_wizard: { level: 49, int: 247, matk: 90, buffOn: true, buffMatk: 25, critRate: 7, critDmg: 26, potion: '', whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
+    skillLv: { energy_bolt: 2, magic_claw: 20, cold_beam: 30, thunder_bolt: 4 } },
+  // Shoshi20: Magic 198 (+18) = floor(190/2) + 85 + 18. The wizard's Meditation has since gone from +18 to +25.
+  cleric: { level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 25, critRate: 7, critDmg: 21, potion: '', whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
     skillLv: { energy_bolt: 1, magic_claw: 20, holy_arrow: 28 } },
 };
 const DEFAULTS = {
@@ -341,23 +347,31 @@ const DEFAULTS = {
   mobsCsv: DEFAULT_MOBS_CSV, sortKey: 'expPerCast', sortDir: -1,
 };
 
-const STORE_KEY = 'msc-mage-calc-v8';
+const STORE_KEY = 'msc-mage-calc-v9';
 // Older versions: values the user never changed move to the new defaults, edits are kept.
 const V6_DEFAULTS = {
   il_wizard: { level: 46, int: 227, matk: 90, buffOn: true, buffMatk: 18, critRate: 7, critDmg: 26 },
   cleric: { level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 18, critRate: 7, critDmg: 21 },
 };
+const V8_DEFAULTS = {
+  il_wizard: { level: 47, int: 232, buffMatk: 21, skillLv: { thunder_bolt: 1 } },
+  cleric: { buffMatk: 21 },
+};
+function dropUntouched(saved, defaults) {
+  for (const [c, p] of Object.entries(saved?.profiles || {})) {
+    for (const [k, v] of Object.entries(defaults[c] || {})) {
+      if (k === 'skillLv') { for (const [sk, lv] of Object.entries(v)) if (p.skillLv?.[sk] === lv) delete p.skillLv[sk]; }
+      else if (p[k] === v) delete p[k];
+    }
+  }
+}
 function readSaved() {
   const get = v => JSON.parse(localStorage.getItem('msc-mage-calc-' + v) || 'null');
   const cur = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (cur) return cur;
-  let old = get('v7');
-  if (!old) {
-    old = get('v6');
-    for (const [c, p] of Object.entries(old?.profiles || {})) {
-      for (const [k, v] of Object.entries(V6_DEFAULTS[c] || {})) if (p[k] === v) delete p[k];
-    }
-  }
+  let old = get('v8') || get('v7');
+  if (old) dropUntouched(old, V8_DEFAULTS);
+  else dropUntouched(old = get('v6'), V6_DEFAULTS);
   if (old?.sims === 4000) delete old.sims;
   return old;
 }
@@ -474,8 +488,8 @@ function magicTotal() { return Math.max(0, Math.floor(totalInt() / 2) + totalMat
 
 // Exact average damage of one cast before monster modifiers, crits included.
 // INT adds half a Magic point each, so the gain per INT uses INT / 2 without rounding.
-function avgCastRaw(key, { int = totalInt(), matk = totalMatk(), rate = totalCritRate(), dmg = totalCritDmg(), smooth = false } = {}) {
-  const row = skillRow(key);
+function avgCastRaw(key, { int = totalInt(), matk = totalMatk(), rate = totalCritRate(), dmg = totalCritDmg(), smooth = false, lv = state.skillLv[key] } = {}) {
+  const row = skillRow(key, lv);
   if (!row) return 0;
   const m = (row.mastery / 10 + 0.1) * 0.7;
   const MT = Math.max(0, (smooth ? int / 2 : Math.floor(int / 2)) + matk);
@@ -495,8 +509,8 @@ function statGains(key) {
   return { int: gain('int'), matk: gain('matk'), critDmg: gain('dmg'), critRate: gain('rate') };
 }
 
-function skillRow(key) {
-  const lv = state.skillLv[key] | 0;
+function skillRow(key, level = state.skillLv[key]) {
+  const lv = level | 0;
   if (lv <= 0) return null;
   const t = SKILLS[key].table;
   const [mp, atk, mastery] = t[Math.min(lv, t.length) - 1];
@@ -537,6 +551,115 @@ function simulate(mob, key, range, n) {
     total += casts;
   }
   return { casts: total / n, avgCast };
+}
+
+// What one more skill point is worth: gain in the skill's own damage, and in the best single-target damage.
+function skillPointGains(mainKey) {
+  const now = avgCastRaw(mainKey, { smooth: true });
+  const out = CLASSES[state.cls].skills.map(k => {
+    const lv = state.skillLv[k] | 0, name = SKILLS[k].name;
+    if (lv >= SKILLS[k].table.length) return { name, lv, maxed: true, gain: 0 };
+    const next = avgCastRaw(k, { smooth: true, lv: lv + 1 });
+    return { name, lv, own: next - avgCastRaw(k, { smooth: true }), aoe: SKILLS[k].aoe, gain: SKILLS[k].aoe ? 0 : Math.max(0, next - now), estimated: SKILLS[k].estimated };
+  });
+  if (ownMeditation()) {
+    const lv = meditationLevel(+state.buffMatk || 0);
+    const gain = lv >= MEDITATION_MAX ? 0
+      : avgCastRaw(mainKey, { smooth: true, matk: totalMatk() + meditationMatk(lv + 1) - state.buffMatk }) - now;
+    out.push({ name: 'Meditation', lv, maxed: lv >= MEDITATION_MAX, own: gain, gain, estimated: true });
+  }
+  return out.sort((a, b) => b.gain - a.gain);
+}
+// Only the wizard can put points in Meditation; a cleric gets it from a party member.
+function ownMeditation() { return state.cls === 'il_wizard' && state.buffOn; }
+
+// ---------- One cast fewer ----------
+const KILL_SURE = 0.9, KILL_SAMPLES = 4000, KILL_MAX_CASTS = 60;
+// The same fixed rolls for every check, so more damage can never look worse.
+const killRolls = (() => {
+  let s = 12345;
+  const a = new Float32Array(KILL_SAMPLES * KILL_MAX_CASTS * 2 * 2);
+  for (let i = 0; i < a.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; a[i] = s / 4294967296; }
+  return a;
+})();
+
+// Sorted casts to kill over the fixed rolls (KILL_MAX_CASTS + 1 = not dead by then).
+function killCasts(mob, key, { int = totalInt(), matk = totalMatk(), level = +state.level, lv = state.skillLv[key] } = {}) {
+  const row = skillRow(key, lv), out = new Uint8Array(KILL_SAMPLES);
+  if (!row) return out.fill(KILL_MAX_CASTS + 1);
+  const sk = SKILLS[key], m = (row.mastery / 10 + 0.1) * 0.7;
+  const base = row.atk / 100 * Math.max(0, Math.floor(int / 2) + matk)
+    * (100 / (mob.mdef + 100)) * elemMult(mob, sk.element) * levelScale(mob.lvl, level);
+  const lo = base * (1 + int * m / 125), span = base * (1 + int / 125) - lo;
+  const c = totalCritRate() / 100, d = 1 + totalCritDmg() / 100;
+  for (let n = 0; n < KILL_SAMPLES; n++) {
+    let hp = mob.hp, casts = 0, i = n * KILL_MAX_CASTS * 4;
+    while (hp > 0 && casts <= KILL_MAX_CASTS) {
+      casts++;
+      if (casts > KILL_MAX_CASTS) break;
+      for (let h = 0; h < sk.hits; h++, i += 2) {
+        const x = (lo + killRolls[i] * span) * (killRolls[i + 1] < c ? d : 1);
+        hp -= Math.max(1, Math.min(99999, Math.trunc(x)));
+      }
+    }
+    out[n] = casts;
+  }
+  return out.sort();
+}
+const sureCasts = arr => arr[Math.ceil(KILL_SURE * KILL_SAMPLES) - 1];
+
+// Smallest n in 1..max for which ok(n) holds; ok must stay true once it is.
+function smallest(max, ok) {
+  if (max < 1 || !ok(max)) return null;
+  let lo = 1, hi = max;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (ok(mid)) hi = mid; else lo = mid + 1; }
+  return lo;
+}
+
+// What is missing to kill the monster with one cast fewer in 9 of 10 kills.
+function oneCastFewer(mob) {
+  const key = mob.bestSkill;
+  if (!key || !(mob.avgCast > 0) || mob.hp / mob.avgCast > KILL_MAX_CASTS * 0.8) return null;
+  const now = killCasts(mob, key), sure = sureCasts(now);
+  const share = n => now.filter(x => x <= n).length / KILL_SAMPLES;
+  const res = { key, sure, share: share(sure), shareLess: share(sure - 1) };
+  if (sure <= 1) return res;
+  const target = sure - 1, int = totalInt(), matk = totalMatk(), level = +state.level;
+  const ok = (o, k = key) => sureCasts(killCasts(mob, k, o)) <= target;
+  res.int = smallest(2000, n => ok({ int: int + n }));
+  res.matk = smallest(2000, n => ok({ matk: matk + n }));
+  res.levels = smallest(100, n => ok({ level: level + n, int: int + 5 * n }));
+  res.levelOnly = smallest(Math.max(0, mob.lvl - level), n => ok({ level: level + n }));
+  // With several Thunder Bolt targets, another skill's casts are not comparable.
+  const keys = mob.bestTargets > 1 ? [key] : CLASSES[state.cls].skills;
+  res.points = keys.map(k => {
+    const lv = state.skillLv[k] | 0;
+    return { name: SKILLS[k].name, n: smallest(SKILLS[k].table.length - lv, n => ok({ lv: lv + n }, k)) };
+  });
+  if (ownMeditation()) {
+    const lv = meditationLevel(+state.buffMatk || 0);
+    res.points.push({ name: 'Meditation', n: smallest(MEDITATION_MAX - lv, n => ok({ matk: matk - state.buffMatk + meditationMatk(lv + n) })) });
+  }
+  res.points = res.points.filter(p => p.n).sort((a, b) => a.n - b.n);
+  return res;
+}
+
+function oneCastFewerText(mob) {
+  const r = oneCastFewer(mob);
+  if (!r) return `${mob.name}: יותר מדי הטלות להריגה, אין טעם לספור הטלה אחת פחות.`;
+  const pct = v => (v > 0.995 && v < 1 ? 'ב-99' : v > 0 && v < 0.005 ? 'בפחות מ-1' : 'ב-' + Math.round(v * 100)) + '%';
+  const casts = n => n === 1 ? 'הטלה אחת' : `${n} הטלות`;
+  const head = `${mob.name} עם ${SKILLS[r.key].name}:`;
+  if (r.sure <= 1) return `${head}\nמתה בהטלה אחת ${pct(r.share)} מההריגות. עוד נזק כמעט לא יעזור כאן.`;
+  const need = (n, text) => n ? text(n) : 'לא מספיק לבד';
+  return [head, `היום: עד ${casts(r.sure)} ${pct(r.share)} מההריגות, עד ${casts(r.sure - 1)} ${pct(r.shareLess)}.`, '',
+    `כדי להרוג בעד ${casts(r.sure - 1)} ב-90% מההריגות חסר אחד מאלה:`,
+    `• INT: ${need(r.int, n => '+' + n)}`,
+    `• Magic Attack: ${need(r.matk, n => '+' + n)}`,
+    `• נקודות סקיל: ${r.points.length ? r.points.map(p => `${p.n} ב-${p.name}`).join(' או ') : 'לא מספיק לבד'}`,
+    `• עליות רמה עם 5 INT לרמה: ${need(r.levels, n => n)}`,
+    `• עליות רמה בלי לחלק נקודות: ${mob.lvl <= state.level ? 'לא משפיע (המפלצת לא מעל הרמה שלך)' : need(r.levelOnly, n => n)}`,
+  ].join('\n');
 }
 
 // ---------- Rendering ----------
@@ -609,7 +732,7 @@ function render() {
   const maxExp = Math.max(1, ...rows.map(r => r.expPerCast));
   const fmt = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
   $('results').querySelector('tbody').innerHTML = rows.map(r => `
-    <tr>
+    <tr data-mob="${results.indexOf(r)}">
       <td class="mob"><span class="pic">${MOB_IMG[r.name] ? `<img src="img/${MOB_IMG[r.name]}" alt="" decoding="sync">` : ''}</span>${esc(r.name)}</td>
       <td class="num">${r.lvl}</td>
       <td class="num">${fmt(r.hp)}</td>
@@ -698,7 +821,34 @@ function renderGains(key) {
     return `<span title="${esc(title)}">+1 ${label} = <b>+${g[stat].toFixed(2)}</b> damage<small>from ${k(list[0].per)} mesos</small></span>`;
   };
   box.innerHTML = chip('INT', 'int', 'Magic עולה רק בכל INT שני, ולכן המספר הוא ממוצע לנקודה.')
-    + chip('M.ATT', 'matk') + chip('crit damage %', 'critDmg') + chip('crit rate %', 'critRate');
+    + chip('M.ATT', 'matk') + chip('crit damage %', 'critDmg') + chip('crit rate %', 'critRate')
+    + skillPointChip(key) + levelChip();
+}
+
+function skillPointChip(key) {
+  const list = skillPointGains(key), best = list[0];
+  // Single-target damage can't grow from one point: show the AoE skill instead.
+  const aoe = list.find(x => x.aoe && !x.maxed);
+  const title = [`הנקודה הבאה בסקיל: כמה היא מוסיפה לנזק הממוצע של הסקיל החזק ביותר על מטרה אחת (${SKILLS[key].name}), לפני הגנת המפלצת ואלמנט.`, '',
+    ...list.map(x => x.maxed ? `${x.name}: כבר במקסימום`
+      : `${x.name} ${x.lv} → ${x.lv + 1}: +${x.gain.toFixed(2)}` + (x.gain < x.own - 0.005 ? ` (לסקיל עצמו +${x.own.toFixed(2)})` : '') + (x.estimated ? ' · משוער' : ''))].join('\n');
+  const text = best.gain > 0 ? `next skill point = <b>+${best.gain.toFixed(2)}</b> damage<small>${best.name} ${best.lv} → ${best.lv + 1}</small>`
+    : aoe ? `next skill point = <b>+${aoe.own.toFixed(2)}</b> damage<small>${aoe.name} ${aoe.lv} → ${aoe.lv + 1}, per target</small>`
+    : 'next skill point = <b>+0</b> damage<small>no single point helps</small>';
+  return `<span title="${esc(title)}">${text}</span>`;
+}
+
+// A level by itself only shrinks the penalty against higher-level monsters.
+function levelChip() {
+  const lv = +state.level || 1;
+  const gain = mobLv => (levelScale(mobLv, lv + 1) / levelScale(mobLv, lv) - 1) * 100;
+  const above = [...new Set(parseMobs(state.mobsCsv).mobs.filter(m => (state.showBosses || !m.boss) && m.lvl > lv).map(m => m.lvl))].sort((a, b) => a - b);
+  const max = Math.max(0, ...above.map(gain));
+  const title = ['עליית רמה לבדה, בלי לחלק נקודות INT וסקיל:', `מול מפלצות עד רמה ${lv}: לא מוסיפה נזק.`,
+    'מול מפלצות ברמה גבוהה יותר: מקטינה את העונש על פער הרמות.', '',
+    ...above.map(l => `רמה ${l}: +${gain(l).toFixed(1)}%`), '',
+    'ה-5 INT והנקודות לסקילים שמקבלים ברמה מופיעים בנפרד. השפעה על החטאות, אם יש, לא מחושבת.'].join('\n');
+  return `<span title="${esc(title)}">+1 level alone = <b>+0${max ? '–' + max.toFixed(1) : ''}%</b> damage<small>only vs higher-level mobs</small></span>`;
 }
 
 // ---------- Inputs ----------
@@ -759,9 +909,14 @@ function wire() {
     document.querySelectorAll('[data-potion]').forEach(o => o.checked = o.dataset.potion === state.potion);
     scheduleRun();
   }));
-  $('showBosses').addEventListener('change', e => { state.showBosses = e.target.checked; saveState(); render(); });
+  $('showBosses').addEventListener('change', e => { state.showBosses = e.target.checked; saveState(); renderDerived(); render(); });
   $('cls').addEventListener('change', e => { storeProfile(); loadProfile(e.target.value); buildInputs(); fillInputs(); wireSkills(); scheduleRun(); });
   $('mobsCsv').addEventListener('input', e => { state.mobsCsv = e.target.value; scheduleRun(); });
+  // Computed on first hover: it takes a few dozen simulations per monster.
+  $('results').querySelector('tbody').addEventListener('mouseover', e => {
+    const tr = e.target.closest('tr[data-mob]');
+    if (tr && !tr.title) tr.title = oneCastFewerText(results[tr.dataset.mob]);
+  });
   ['minLv', 'maxLv'].forEach(f => {
     $(f).addEventListener('input', e => { setLevelFilter(f, e.target.value); saveState(); render(); });
     $(f).addEventListener('blur', () => setTimeout(render));
