@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MapleStory Classic – מחשבון EXP למכה לקוסמים</title>
+<title>MapleStory Classic – מחשבון EXP למכה</title>
+<meta name="description" content="על איזו מפלצת כל מכה שלך שווה הכי הרבה EXP? מחשבון חינמי ל-MapleStory Classic World: Ice/Lightning, Cleric, Assassin, Bandit.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="מחשבון EXP למכה – MapleStory Classic World">
+<meta property="og:description" content="מכניסים סטטים ורמות סקילים, ומקבלים את כל המפלצות מדורגות לפי EXP לכל מכה. Ice/Lightning, Cleric, Assassin, Bandit.">
+<meta property="og:url" content="https://ofirgaash1.github.io/maplestory-classic-mage-calc/">
+<meta property="og:image" content="https://ofirgaash1.github.io/maplestory-classic-mage-calc/og.png">
 <style>
-  :root {
+  :root { color-scheme: dark;
     --bg: #14161b; --panel: #1c1f26; --panel2: #232731; --line: #2e3340;
     --text: #e6e8ee; --muted: #9aa1b2; --accent: #f0a04b; --accent2: #5cc8f0;
     --good: #6fd08c; --bad: #ef6b6b; --ice: #7fd3ff; --bolt: #ffd35c;
@@ -57,7 +63,7 @@
   .tablewrap { overflow: auto; direction: ltr; }
   table { width: 100%; border-collapse: collapse; direction: ltr; }
   th, td { padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-  th { position: sticky; top: 0; background: var(--panel2); color: var(--muted); font-weight: 600;
+  th { white-space: normal; vertical-align: bottom; line-height: 1.25; position: sticky; top: 0; background: var(--panel2); color: var(--muted); font-weight: 600;
     cursor: pointer; user-select: none; font-size: 13px; }
   th.sorted { color: var(--accent2); }
   th .arrow { font-size: 10px; margin-left: 3px; }
@@ -69,6 +75,8 @@
   .skill.cold_beam { color: var(--ice); } .skill.thunder_bolt { color: var(--bolt); }
   .skill.magic_claw { color: #c9a6ff; } .skill.energy_bolt { color: #9fd6ff; }
   .skill.holy_arrow { color: #fff1a8; } .skill.either { color: var(--text); }
+  .skill.lucky_seven { color: #ffd35c; } .skill.drain { color: #ff9aa8; }
+  .skill.double_stab { color: #9fd6ff; } .skill.savage_blow { color: #ffb27f; }
   .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; margin-right: 3px; background: #2a2f3b; color: var(--muted); }
   .tag.weak { color: var(--good); } .tag.strong { color: var(--bad); } .tag.immune { color: var(--bad); text-decoration: line-through; }
   .tag.boss { color: var(--accent); }
@@ -85,11 +93,41 @@
   .whatif { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
   .whatif .title { color: var(--accent2); font-weight: 600; }
   td.mob { padding-top: 3px; padding-bottom: 3px; }
-  .pic { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: 6px; vertical-align: middle; }
+  .who { display: flex; align-items: center; }
+  .pic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: 6px; vertical-align: middle; }
   .pic img { max-width: 32px; max-height: 32px; }
   footer { color: var(--muted); font-size: 12px; padding: 4px 20px 20px; }
   footer a { color: var(--accent2); }
   .status { color: var(--muted); font-size: 12px; }
+  body[data-kind="phys"] .for-magic, body[data-kind="magic"] .for-phys, body:not([data-aoe]) .for-aoe { display: none; }
+  .miss { font-size: 11px; line-height: 1.1; color: var(--bad); }
+  tbody tr { cursor: pointer; }
+  tbody tr.open td { background: #2a2f3b; }
+  .note { position: relative; background: #2b2618; border: 1px solid #5b4a26; border-radius: 8px; padding: 8px 12px 8px 32px; margin-bottom: 12px; }
+  .note button { position: absolute; left: 6px; top: 6px; padding: 0 6px; background: none; border: none; color: var(--muted); }
+  #sheet { position: fixed; left: 16px; bottom: 16px; width: min(440px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; z-index: 5;
+    background: var(--panel2); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 30px #000a; }
+  #sheet[hidden], .note[hidden] { display: none; }
+  #sheet .x { position: sticky; top: 0; float: left; padding: 2px 9px; }
+  #sheet h2 { font-size: 15px; margin: 0 0 2px; color: var(--accent); }
+  #sheet p { margin: 8px 0 0; white-space: pre-line; }
+  #sheet .meta { color: var(--muted); font-size: 12px; margin: 0; }
+  #jump { display: none; }
+  @media (max-width: 900px) {
+    header { padding: 10px 12px; } main { padding: 12px; } footer { padding-bottom: 70px; }
+    /* 16px keeps iPhones from zooming in when a box gets focus. */
+    input[type=number], input[type=search], select { font-size: 16px; }
+    #jump { display: block; position: fixed; left: 12px; bottom: 12px; z-index: 4; padding: 9px 16px; border-radius: 20px;
+      background: var(--accent); color: #1b1408; border: none; font-weight: 600; box-shadow: 0 4px 14px #0009; }
+    #sheet { left: 0; right: 0; bottom: 0; width: 100%; border-radius: 14px 14px 0 0; z-index: 6; }
+  }
+  @media (max-width: 760px), (min-width: 901px) and (max-width: 1250px) { .mid { display: none; } }
+  @media (max-width: 600px) {
+    .wide { display: none; }
+    .gains { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
+    td.mob { white-space: normal; }
+    section.results { padding: 10px 6px; }
+  }
   #formulaBox { direction: ltr; text-align: left; font: 12px/1.5 ui-monospace, Consolas, monospace;
     background: var(--bg); padding: 8px; border-radius: 6px; white-space: pre-wrap; color: var(--muted); }
 </style>
@@ -104,22 +142,33 @@
 
 <main>
 <aside>
+  <div class="note" id="exampleNote" hidden><button type="button" id="noteClose" aria-label="סגירה">✕</button>המספרים כאן הם של דמות לדוגמה. הכניסו את שלכם מחלון Character Stat במשחק (לחצו שם על DETAIL) ואת רמות הסקילים. הם נשמרים רק בדפדפן שלכם.</div>
   <fieldset>
     <legend>דמות</legend>
     <div class="row" style="grid-template-columns: 1fr 190px"><label for="cls">מקצוע</label>
       <select id="cls"></select></div>
     <div class="row"><label for="level">רמה</label><input type="number" id="level" min="1" max="200"></div>
-    <div class="row"><label for="int">INT כולל<span class="hint">כולל ציוד</span></label><input type="number" id="int" min="0"></div>
-    <div class="row"><label for="matk">Magic Attack משרביט+כפפה</label><input type="number" id="matk" min="0"></div>
-    <div class="row"><label for="buffOn"><input type="checkbox" id="buffOn"> Meditation</label><input type="number" id="buffMatk" min="0"></div>
+    <div class="status for-phys">Rogue? בחרו לפי הנשק (קלו = Assassin, פגיון = Bandit) והשאירו סקילים שעוד אין לכם על 0.</div>
+    <div class="row for-magic"><label for="int">INT כולל<span class="hint">כולל ציוד</span></label><input type="number" id="int" min="0"></div>
+    <div class="row for-magic"><label for="matk">Magic Attack משרביט+כפפה</label><input type="number" id="matk" min="0"></div>
+    <div class="row for-magic"><label for="buffOn"><input type="checkbox" id="buffOn"> Meditation</label><input type="number" id="buffMatk" min="0"></div>
+    <div class="row for-phys"><label for="luk">LUK כולל<span class="hint">כולל ציוד</span></label><input type="number" id="luk" min="0"></div>
+    <div class="row for-phys"><label for="dex">DEX כולל</label><input type="number" id="dex" min="0"></div>
+    <div class="row for-phys"><label for="str">STR כולל</label><input type="number" id="str" min="0"></div>
+    <div class="row for-phys"><label for="watk">Weapon Attack<span class="hint" id="watkHint"></span></label><input type="number" id="watk" min="0"></div>
+    <div class="row for-phys"><label for="ap">Attack Power נוסף<span class="hint">באפים כמו Steal או Rage. בלי Claw Mastery, הוא נוסף לבד</span></label><input type="number" id="ap" min="0"></div>
     <div id="potions"></div>
+    <div class="row"><label for="acc">Accuracy<span class="hint">מהחלון. 0 = בלי לחשב החטאות</span></label><input type="number" id="acc" min="0"></div>
     <div class="row"><label for="critRate">סיכוי קריטי %</label><input type="number" id="critRate" min="0" max="100" step="1"></div>
     <div class="row"><label for="critDmg">בונוס נזק קריטי %<span class="hint">127% בחלון = 27</span></label><input type="number" id="critDmg" min="0" step="1"></div>
     <div class="whatif">
       <div class="title">מה אם היה לי יותר:</div>
-      <div class="row"><label for="whatLevels">רמות קדימה<span class="hint">כל רמה מוסיפה 5 INT לבד, מעבר ל-INT שלמטה</span></label><input type="number" id="whatLevels" min="0" max="150"></div>
-      <div class="row"><label for="whatInt">INT<span class="hint">מציוד ומגילות</span></label><input type="number" id="whatInt"></div>
-      <div class="row"><label for="whatMatk">M.ATT</label><input type="number" id="whatMatk"></div>
+      <div class="row"><label for="whatLevels">רמות קדימה<span class="hint">כל רמה מוסיפה 5 <span class="main-name"></span> לבד, מעבר ל-<span class="main-name"></span> שלמטה</span></label><input type="number" id="whatLevels" min="0" max="150"></div>
+      <div class="row for-phys"><label for="whatLuk">LUK<span class="hint">מציוד ומגילות</span></label><input type="number" id="whatLuk"></div>
+      <div class="row for-phys"><label for="whatDex">DEX</label><input type="number" id="whatDex"></div>
+      <div class="row for-phys"><label for="whatWatk">Weapon Attack</label><input type="number" id="whatWatk"></div>
+      <div class="row for-magic"><label for="whatInt">INT<span class="hint">מציוד ומגילות</span></label><input type="number" id="whatInt"></div>
+      <div class="row for-magic"><label for="whatMatk">M.ATT</label><input type="number" id="whatMatk"></div>
       <div class="row"><label for="whatCritRate">סיכוי קריטי %</label><input type="number" id="whatCritRate"></div>
       <div class="row"><label for="whatCritDmg">נזק קריטי %</label><input type="number" id="whatCritDmg"></div>
     </div>
@@ -135,13 +184,13 @@
   <fieldset>
     <legend>הגדרות סימולציה</legend>
     <div class="row"><label for="sims">הריגות מדומות למפלצת</label><input type="number" id="sims" min="100" max="50000" step="100"></div>
-    <div class="row"><label for="aoeTargets">מפלצות בטווח Thunder Bolt</label><input type="number" id="aoeTargets" min="1" max="6"></div>
+    <div class="row for-aoe"><label for="aoeTargets">מפלצות בטווח Thunder Bolt</label><input type="number" id="aoeTargets" min="1" max="6"></div>
     <div class="row"><label for="showBosses">להציג בוסים</label><input type="checkbox" id="showBosses" style="justify-self:start"></div>
   </fieldset>
 
   <details>
     <summary>רשימת מפלצות (CSV)</summary>
-    <div class="status">name,lvl,hp,mdef,exp,attributes – אלמנטים מופרדים ב-; (למשל Ice weak; Lightning strong)</div>
+    <div class="status">name,lvl,hp,mdef,exp,wdef,eva,attributes – אלמנטים מופרדים ב-; (למשל Ice weak; Lightning strong)</div>
     <textarea id="mobsCsv" spellcheck="false"></textarea>
     <div class="status" id="mobsStatus"></div>
   </details>
@@ -157,7 +206,7 @@
     <input type="search" id="search" placeholder="חיפוש מפלצת...">
     <label>רמה <input type="number" id="minLv" style="width:44px"> – <input type="number" id="maxLv" style="width:44px"></label>
     <label style="display:flex;align-items:center;gap:6px">HP מינימלי <input type="range" id="minHp" min="0" step="50" style="width:160px;direction:ltr"> <span id="minHpVal" style="min-width:48px;direction:ltr;color:var(--text)"></span></label>
-    <span class="status">ריחוף על מפלצת: מה חסר להטלה אחת פחות</span>
+    <span class="status">לחיצה או ריחוף על מפלצת: מה חסר להטלה אחת פחות</span>
     <span class="status" id="runStatus"></span>
   </div>
   <div class="tablewrap">
@@ -165,12 +214,12 @@
       <thead><tr>
         <th data-key="name">Monster</th>
         <th data-key="lvl">Lv</th>
-        <th data-key="hp">HP</th>
-        <th data-key="mdef">M.DEF</th>
-        <th data-key="exp">EXP</th>
-        <th data-key="attrs">Elements</th>
+        <th data-key="hp" class="wide mid">HP</th>
+        <th data-key="def" class="wide mid"><span id="defHead">M.DEF</span></th>
+        <th data-key="exp" class="wide">EXP</th>
+        <th data-key="attrs" class="for-magic wide">Elements</th>
         <th data-key="bestSkill">Best skill</th>
-        <th data-key="avgCast">Avg dmg / cast</th>
+        <th data-key="avgCast" class="wide mid" title="כולל קריטי והחטאות">Avg dmg / cast</th>
         <th data-key="casts">Casts to kill</th>
         <th data-key="expPerCast">EXP / cast</th>
       </tr></thead>
@@ -184,10 +233,13 @@
 </section>
 </main>
 
+<div id="sheet" role="dialog" aria-label="פרטים" hidden><button type="button" class="x" id="sheetClose" aria-label="סגירה">✕</button><div id="sheetBody"></div></div>
+<button type="button" id="jump">לטבלה ↓</button>
+
 <footer>
-  מקור: NiaDB – <a href="https://meowdb.com/msclassic/guides/explaining-the-damage-formula" target="_blank" rel="noopener">נוסחת הנזק</a>,
-  <a href="https://meowdb.com/msclassic/monsters" target="_blank" rel="noopener">נתוני המפלצות</a>,
-  סקילים: <a href="https://meowdb.com/msclassic/skills/magician/energy-bolt" target="_blank" rel="noopener">Energy Bolt</a>, <a href="https://meowdb.com/msclassic/skills/magician/magic-claw" target="_blank" rel="noopener">Magic Claw</a>, <a href="https://meowdb.com/msclassic/skills/i-l-wizard/cold-beam" target="_blank" rel="noopener">Cold Beam</a>, <a href="https://meowdb.com/msclassic/skills/i-l-wizard/thunder-bolt" target="_blank" rel="noopener">Thunder Bolt</a>.
+  הנזק במשחק לא מתאים למה שמופיע כאן, או שחסר מקצוע? <a href="https://github.com/ofirgaash1/maplestory-classic-mage-calc/issues" target="_blank" rel="noopener">דווחו או הציעו</a>. הקוד פתוח ב-<a href="https://github.com/ofirgaash1/maplestory-classic-mage-calc" target="_blank" rel="noopener">GitHub</a> ומוזמנים לתרום.<br>
+  נתוני מפלצות וסקילים: Data from <a href="https://osmsdataexplorer.com" target="_blank" rel="noopener">OSMS Data Explorer</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (נבחרו שדות וסודרו מחדש).
+  נוסחאות: <a href="https://meowdb.com/msclassic/guides/explaining-the-damage-formula" target="_blank" rel="noopener">NiaDB</a>, <a href="https://ms-classic.com/tools/formulas" target="_blank" rel="noopener">ms-classic.com</a>, <a href="https://fullboosts.com/blog/maplestory-classic/articles/maplestory-classic-damage-formula-guide" target="_blank" rel="noopener">FullBoosts</a>.<br>
   MapleStory ותמונות המפלצות שייכים ל-Nexon. זה אתר מעריצים לא רשמי.
   הנוסחאות לא מאומתות רשמית. הנתונים שלך נשמרים רק בדפדפן הזה.
 </footer>
@@ -196,127 +248,146 @@
 'use strict';
 
 // ---------- Static game data ----------
-// Per-level rows: [mp, basicAttack, masteryLevel]. Index 0 = level 1.
+// Skill tables and monster stats: OSMS Data Explorer (https://osmsdataexplorer.com), CC BY 4.0, reshaped.
+// Spells, per level: [mp, basicAttack, masteryLevel]. Index 0 = level 1.
 const SKILLS = {
-  energy_bolt: { name: 'Energy Bolt', element: null, hits: 1, targets: 1,
+  energy_bolt: { name: 'Energy Bolt', element: null, hits: 1,
     table: [[8,90,1],[8,92,1],[8,94,1],[8,96,2],[9,98,2],[9,100,3],[9,102,3],[10,104,4],[10,106,4],[11,108,5],[11,110,5],[12,112,6],[12,114,6],[13,116,7],[13,118,7],[14,120,8],[14,122,8],[15,124,9],[15,126,9],[16,130,10]] },
-  magic_claw: { name: 'Magic Claw', element: null, hits: 2, targets: 1,
+  magic_claw: { name: 'Magic Claw', element: null, hits: 2,
     table: [[10,45,1],[10,46,1],[10,47,1],[10,48,2],[11,49,2],[11,50,3],[11,51,3],[12,52,4],[12,53,4],[13,54,5],[13,55,5],[14,56,6],[14,57,6],[15,58,7],[15,59,7],[16,60,8],[17,61,8],[18,62,9],[19,63,9],[20,65,10]] },
-  cold_beam: { name: 'Cold Beam', element: 'ice', hits: 1, targets: 1,
+  cold_beam: { name: 'Cold Beam', element: 'ice', hits: 1,
     table: [[11,120,1],[11,122,1],[12,124,1],[12,126,1],[12,128,1],[13,130,2],[13,132,2],[13,134,2],[14,136,3],[14,138,3],[14,140,3],[15,142,4],[15,144,4],[15,146,4],[16,148,5],[16,150,5],[16,152,5],[17,154,6],[17,156,6],[17,158,6],[18,160,7],[18,162,7],[18,164,7],[19,166,8],[19,168,8],[19,170,8],[20,172,9],[20,174,9],[20,176,9],[22,180,10]] },
-  thunder_bolt: { name: 'Thunder Bolt', element: 'lightning', hits: 1, targets: 6, aoe: true,
+  thunder_bolt: { name: 'Thunder Bolt', element: 'lightning', hits: 1, aoe: true,
     table: [[20,50,1],[20,51,1],[22,52,1],[22,53,1],[22,54,1],[24,55,2],[24,56,2],[24,57,2],[26,58,3],[26,59,3],[26,60,3],[28,61,4],[28,62,4],[28,63,4],[30,64,5],[30,65,5],[30,66,5],[32,67,6],[32,68,6],[32,69,6],[34,70,7],[34,71,7],[34,72,7],[36,73,8],[36,74,8],[36,75,8],[38,76,9],[38,77,9],[38,78,9],[40,80,10]] },
+  holy_arrow: { name: 'Holy Arrow', element: 'holy', hits: 1,
+    table: [[14,110,1],[14,112,1],[14,114,1],[15,116,1],[15,118,2],[15,120,2],[16,122,2],[16,124,2],[16,126,3],[17,128,3],[17,130,3],[18,132,4],[18,134,4],[19,136,4],[19,138,5],[20,140,5],[20,142,5],[21,144,6],[21,146,6],[22,148,6],[22,150,7],[23,152,7],[23,154,7],[24,156,8],[24,158,8],[25,160,8],[25,162,9],[26,164,9],[26,166,9],[28,170,10]] },
+  // Weapon skills, per level: [mp, damage %, hits]. mult = weapon multiplier of the attack
+  // (dagger stab 2.0, claw throw 2.5); m = fixed mastery factor, otherwise the weapon mastery skill sets it.
+  lucky_seven: { name: 'Lucky Seven', element: null, mult: 3, m: 0.5,
+    table: [[8,50,2],[8,54,2],[8,58,2],[8,62,2],[9,66,2],[9,70,2],[9,74,2],[10,78,2],[10,82,2],[11,86,2],[11,90,2],[12,94,2],[12,98,2],[13,102,2],[13,106,2],[14,110,2],[14,114,2],[15,118,2],[15,122,2],[16,130,2]] },
+  drain: { name: 'Drain', element: null, mult: 2.5,
+    table: [[14,180,1],[14,182,1],[14,184,1],[15,186,1],[15,188,1],[16,190,1],[16,192,1],[17,194,1],[17,196,1],[18,198,1],[18,200,1],[19,202,1],[19,204,1],[20,206,1],[20,208,1],[21,210,1],[21,212,1],[22,214,1],[22,216,1],[23,218,1],[23,220,1],[24,222,1],[24,224,1],[25,226,1],[25,228,1],[26,230,1],[26,232,1],[27,234,1],[27,236,1],[28,240,1]] },
+  double_stab: { name: 'Double Stab', element: null, mult: 2,
+    table: [[8,80,2],[8,84,2],[8,88,2],[8,92,2],[9,96,2],[9,100,2],[9,104,2],[10,108,2],[10,112,2],[11,116,2],[11,120,2],[12,124,2],[12,128,2],[13,132,2],[13,136,2],[14,140,2],[14,144,2],[15,148,2],[15,152,2],[16,160,2]] },
+  savage_blow: { name: 'Savage Blow', element: null, mult: 2,
+    table: [[14,65,4],[14,66,4],[14,67,4],[14,68,4],[15,69,4],[15,70,4],[15,71,4],[16,72,4],[16,73,4],[16,75,4],[19,65,5],[19,66,5],[19,67,5],[19,68,5],[20,69,5],[20,70,5],[20,71,5],[21,72,5],[21,73,5],[21,75,5],[24,65,6],[24,66,6],[24,67,6],[25,68,6],[25,69,6],[25,70,6],[26,71,6],[26,72,6],[26,73,6],[28,75,6]] },
 };
 
-// Holy Arrow: levels 1-6, 10, 15, 20, 25, 30 are known.
-// Attack follows +2 per level (110 at Lv1 ... 158 at Lv25) and 170 at Lv30.
-// MP is interpolated between the known levels. Mastery uses the known levels;
-// in between it follows the Cold Beam pattern (+1 every 3 levels), which fits all of them.
-SKILLS.holy_arrow = { name: 'Holy Arrow', element: 'holy', hits: 1, targets: 1, estimated: true,
-  table: (() => {
-    const mpKnown = { 1: 14, 2: 14, 3: 14, 4: 15, 5: 15, 6: 15, 10: 17, 15: 19, 20: 22, 25: 24, 30: 28 };
-    const pts = Object.keys(mpKnown).map(Number);
-    const rows = [];
-    for (let lv = 1; lv <= 30; lv++) {
-      const a = pts.filter(p => p <= lv).pop(), b = pts.find(p => p >= lv);
-      const mp = a === b ? mpKnown[a] : Math.round(mpKnown[a] + (mpKnown[b] - mpKnown[a]) * (lv - a) / (b - a));
-      const atk = lv === 30 ? 170 : 108 + 2 * lv;
-      const masteryKnown = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 10: 3, 15: 5, 20: 6, 25: 8, 30: 10 };
-      const mastery = masteryKnown[lv] ?? (lv < 5 ? 1 : 1 + Math.floor((lv - 3) / 3));
-      rows.push([mp, atk, mastery]);
-    }
-    return rows;
-  })() };
+// Passive skills that raise damage. `gives` names the columns of each level's row.
+const PASSIVES = {
+  claw_mastery: { name: 'Claw Mastery', gives: ['mastery', 'ap'],
+    table: [[1,1],[1,2],[1,3],[2,4],[2,5],[3,6],[3,7],[4,8],[4,9],[5,10],[5,11],[6,12],[6,13],[7,14],[7,15],[8,16],[8,17],[9,18],[9,19],[10,20]] },
+  critical_throw: { name: 'Critical Throw', gives: ['rate', 'dmg'],
+    table: [[1,5],[1,6],[1,7],[2,8],[2,9],[3,10],[3,11],[4,12],[4,13],[5,14],[5,15],[6,16],[6,17],[7,18],[7,19],[8,20],[8,21],[9,22],[9,23],[10,24],[10,25],[11,26],[11,27],[12,28],[12,29],[13,30],[13,31],[14,32],[14,33],[15,35]] },
+  dagger_mastery: { name: 'Dagger Mastery', gives: ['mastery', 'rate'],
+    table: [[1,1],[1,2],[1,3],[2,4],[2,5],[3,6],[3,7],[4,8],[4,9],[5,10],[5,11],[6,12],[6,13],[7,14],[7,15],[8,16],[8,17],[9,18],[9,19],[10,20]] },
+};
 
-// Classes: which attack skills each one has.
+// What differs between spell and weapon damage: the stat fields, the defense used, and what raises Accuracy.
+const KINDS = {
+  magic: { main: 'int', whatMain: 'whatInt', mainName: 'INT', atk: 'matk', whatAtk: 'whatMatk', atkName: 'Magic Attack',
+    def: 'mdef', defName: 'M.DEF', acc: { main: 1.2 / 5.1, level: 2 / 5.1 } },
+  phys: { main: 'luk', whatMain: 'whatLuk', mainName: 'LUK', atk: 'watk', whatAtk: 'whatWatk', atkName: 'Weapon Attack',
+    def: 'wdef', defName: 'W.DEF', acc: { main: 0.6 / 4, level: 2 / 4, dex: 1.2 / 4 } },
+};
+
+// basic: weapon multipliers of the normal attack, for the ATTACK range in the game's stat window.
 const CLASSES = {
-  il_wizard: { name: 'Wizard (Ice/Lightning)',
-    skills: ['energy_bolt', 'magic_claw', 'cold_beam', 'thunder_bolt'] },
-  cleric: { name: 'Cleric',
-    skills: ['energy_bolt', 'magic_claw', 'holy_arrow'] },
+  il_wizard: { name: 'Wizard (Ice/Lightning)', kind: 'magic', ownMeditation: true,
+    skills: ['energy_bolt', 'magic_claw', 'cold_beam', 'thunder_bolt'], passives: [] },
+  cleric: { name: 'Cleric', kind: 'magic',
+    skills: ['energy_bolt', 'magic_claw', 'holy_arrow'], passives: [] },
+  assassin: { name: 'Assassin', kind: 'phys', basic: [2.5], atkHint: 'קלו + כפפה + כוכבים',
+    skills: ['lucky_seven', 'drain'], passives: ['claw_mastery', 'critical_throw'] },
+  bandit: { name: 'Bandit', kind: 'phys', basic: [1, 2], atkHint: 'פגיון + כפפה + מגן',
+    skills: ['double_stab', 'savage_blow'], passives: ['dagger_mastery'] },
 };
+const kind = () => KINDS[CLASSES[state.cls].kind];
+const isPhys = () => CLASSES[state.cls].kind === 'phys';
 
-const DEFAULT_MOBS_CSV = `name,lvl,hp,mdef,exp,attributes
-Snail,1,45,0,2,
-Blue Snail,2,51,0,4,
-Shroom,3,62,0,6,
-Stump,5,133,0,10,Fire weak
-Pig,7,128,0,13,
-Orange Mushroom,8,142,0,15,
-Ribbon Pig,10,172,0,19,
-Dark Stump,11,236,0,21,Fire weak
-Axe Stump,17,371,0,32,Fire weak
-Horny Mushroom,22,403,0,41,
-Dark Axe Stump,23,547,0,43,Fire weak
-Ligator,31,853,0,58,Fire weak; Ice strong
-Fire Boar,32,842,0,60,Fire strong; Ice weak
-Jr. Wraith,34,982,0,66,Holy weak; Fire weak; Undead
-Tortie,46,2226,0,111,Projectile; Magic
-Wraith,48,2350,0,122,HP +50; Holy weak; Undead
-Croco,52,3136,0,146,Fire weak; Ice strong
-Wild Kargo,62,5057,0,231,
-Rocky Mask,24,479,0,45,
-Slime,6,115,5,12,Lightning weak
-Jr. Necki,21,272,5,39,
-Stone Golem,56,5134,5,175,Poison strong
-Tauromacis,70,9328,5,337,HP +97; MP +12; Ice weak; Lightning strong; Magic
-Glowshroom,39,1377,5,82,
-Rotten Mushroom,56,3520,5,183,Holy weak; Poison strong; Undead
-Bubbling,15,259,10,28,Lightning weak
-Blue Mushroom,19,342,10,35,
-Wild Boar,25,510,10,46,
-Curse Eye,33,1001,10,63,Poison strong
-Lorang,38,1714,10,78,Lightning weak
-Clang,49,2657,10,127,Lightning weak
-Raffle,40,1722,10,85,Fire weak; Ice strong
-Aqumander,43,2069,10,98,Ice strong; Lightning weak
-Rafflesia,47,2285,10,117,Fire weak; Ice strong; Poison strong
-Myewood,54,3924,10,160,Fire weak; Lightning strong; Projectile
-Sporewood,59,4834,10,201,HP +55; MP +10; Holy weak; Fire weak; Poison strong; Undead; Projectile
-Rotten Mushmom,60,86400,10,844,BOSS; AUTO-AGG; HP +864; MP +20; Holy weak; Fire weak; Poison strong; Undead; Plant; Magic; Jump
-Mano,20,7420,10,148,BOSS; AUTO-AGG; HP +74; MP +1
-Shade,48,47000,10,488,BOSS; AUTO-AGG; HP +470; MP +25; Holy weak; Poison strong; Undead
-Stumpy,35,19220,10,276,BOSS; AUTO-AGG; HP +192; MP +15; Fire weak; Lightning strong; Projectile; Jump
-King Clang,50,53640,10,532,BOSS; AUTO-AGG; HP +642; MP +20; Lightning weak; Jump
-Red Snail,4,68,15,8,
-Octopus,12,191,15,23,Lightning weak
-Stirge,20,296,15,37,
-Ghost Stump,19,404,15,35,Fire weak
-Copper Drake,45,2379,15,107,Fire strong; Ice weak
-Drake,50,2950,15,133,Fire strong; Ice strong
-Red Drake,60,5184,15,211,Fire strong; Ice weak; Projectile; Magic
-Golden Stirge,42,1278,15,93,
-Skeledog,44,2134,15,102,Holy weak; Undead
-Mummydog,47,2513,15,117,Holy weak; Undead
-Skeleton Soldier,57,3872,15,183,Holy weak; Undead
-Officer Skeleton,63,5976,15,242,Holy weak; Undead
-Commander Skeleton,73,11915,15,390,HP +119; Holy weak; Ice strong; Poison immune; Undead
-Mushmom,40,34440,15,340,BOSS; AUTO-AGG; HP +344; MP +20; Fire weak; Plant; Jump
-Jr. Balrog,80,325400,15,2188,BOSS; AUTO-AGG; HP +1627; MP +50; Holy weak; Poison immune; Devil; Projectile; Magic
-Green Mushroom,14,233,20,26,Poison immune
-Zombie Mushroom,24,436,20,45,Holy weak; Undead
-Evil Eye,27,606,20,50,
-Lupin,37,1336,20,75,Mammal; Projectile
-Cold Eye,40,1894,20,85,Fire weak; Ice strong
-Zombie Lupin,41,1774,20,89,Holy weak; Undead; Projectile
-Malady,55,2998,20,167,Holy weak; Fire strong; Ice strong
-Echopus,45,2163,20,107,Lightning weak
-Duskmander,50,2682,20,133,Ice weak; Poison strong
-Zombie Mushmom,55,66640,20,668,BOSS; AUTO-AGG; HP +666; MP +22; Holy weak; Undead; Jump
-Dark Stone Golem,58,5428,25,192,Holy weak; Fire strong; Poison strong
-Taurospear,75,12535,25,429,HP +120; MP +15; Ice weak; Lightning strong; Magic
-Wooden Mask,23,462,30,43,
-Jr. Boogie 1,35,1395,50,69,Poison strong
-Jr. Boogie 2,35,1395,50,69,Poison strong
-Iron Hog,28,572,100,52,Lightning weak
-Fairy 2,29,593,500,54,Holy strong; Lightning strong; Poison weak
-Fairy 3,29,593,500,54,Holy strong; Lightning strong; Poison weak
-Fairy 4,29,593,500,54,Holy strong; Lightning strong; Poison weak`;
+const DEFAULT_MOBS_CSV = `name,lvl,hp,mdef,exp,wdef,eva,attributes
+Snail,1,45,0,2,0,0,
+Blue Snail,2,51,0,4,0,0,
+Shroom,3,62,0,6,0,0,
+Stump,5,133,0,10,30,0,Fire weak
+Pig,7,128,0,13,0,0,
+Orange Mushroom,8,142,0,15,0,0,
+Ribbon Pig,10,172,0,19,0,6,
+Dark Stump,11,236,0,21,30,5,Fire weak
+Axe Stump,17,371,0,32,30,8,Fire weak
+Horny Mushroom,22,403,0,41,10,13,
+Dark Axe Stump,23,547,0,43,30,11,Fire weak
+Ligator,31,853,0,58,10,21,Fire weak; Ice strong
+Fire Boar,32,842,0,60,10,21,Fire strong; Ice weak
+Jr. Wraith,34,982,0,66,30,25,Holy weak; Fire weak; Undead
+Tortie,46,2226,0,111,30,25,Projectile; Magic
+Wraith,48,2350,0,122,30,32,HP +50; Holy weak; Undead
+Croco,52,3136,0,146,10,31,Fire weak; Ice strong
+Wild Kargo,62,5057,0,231,30,36,
+Rocky Mask,24,479,0,45,30,14,
+Slime,6,115,5,12,10,0,Lightning weak
+Jr. Necki,21,272,5,39,15,14,
+Stone Golem,56,5134,5,175,25,30,Poison strong
+Tauromacis,70,9328,5,337,25,41,HP +97; MP +12; Ice weak; Lightning strong; Magic
+Glowshroom,39,1377,5,82,15,25,
+Rotten Mushroom,56,3520,5,183,20,34,Holy weak; Poison strong; Undead
+Bubbling,15,259,10,28,20,9,Lightning weak
+Blue Mushroom,19,342,10,35,10,11,
+Wild Boar,25,510,10,46,20,15,
+Curse Eye,33,1001,10,63,20,22,Poison strong
+Lorang,38,1714,10,78,10,24,Lightning weak
+Clang,49,2657,10,127,10,30,Lightning weak
+Raffle,40,1722,10,85,20,25,Fire weak; Ice strong
+Aqumander,43,2069,10,98,20,27,Ice strong; Lightning weak
+Rafflesia,47,2285,10,117,20,29,Fire weak; Ice strong; Poison strong
+Myewood,54,3924,10,160,20,29,Fire weak; Lightning strong; Projectile
+Sporewood,59,4834,10,201,20,32,HP +55; MP +10; Holy weak; Fire weak; Poison strong; Undead; Projectile
+Rotten Mushmom,60,86400,10,844,20,39,BOSS; AUTO-AGG; HP +864; MP +20; Holy weak; Fire weak; Poison strong; Undead; Plant; Magic; Jump
+Mano,20,7420,10,148,20,13,BOSS; AUTO-AGG; HP +74; MP +1
+Shade,48,47000,10,488,30,35,BOSS; AUTO-AGG; HP +470; MP +25; Holy weak; Poison strong; Undead
+Stumpy,35,19220,10,276,20,24,BOSS; AUTO-AGG; HP +192; MP +15; Fire weak; Lightning strong; Projectile; Jump
+King Clang,50,53640,10,532,20,35,BOSS; AUTO-AGG; HP +642; MP +20; Lightning weak; Jump
+Red Snail,4,68,15,8,0,0,
+Octopus,12,191,15,23,0,7,Lightning weak
+Stirge,20,296,15,37,5,13,
+Ghost Stump,19,404,15,35,15,7,Fire weak
+Copper Drake,45,2379,15,107,15,28,Fire strong; Ice weak
+Drake,50,2950,15,133,15,27,Fire strong; Ice strong
+Red Drake,60,5184,15,211,15,35,Fire strong; Ice weak; Projectile; Magic
+Golden Stirge,42,1278,15,93,15,29,
+Skeledog,44,2134,15,102,15,27,Holy weak; Undead
+Mummydog,47,2513,15,117,15,29,Holy weak; Undead
+Skeleton Soldier,57,3872,15,183,15,34,Holy weak; Undead
+Officer Skeleton,63,5976,15,242,15,37,Holy weak; Undead
+Commander Skeleton,73,11915,15,390,15,42,HP +119; Holy weak; Ice strong; Poison immune; Undead
+Mushmom,40,34440,15,340,15,29,BOSS; AUTO-AGG; HP +344; MP +20; Fire weak; Plant; Jump
+Jr. Balrog,80,325400,15,2188,15,49,BOSS; AUTO-AGG; HP +1627; MP +50; Holy weak; Poison immune; Devil; Projectile; Magic
+Green Mushroom,14,233,20,26,0,8,Poison immune
+Zombie Mushroom,24,436,20,45,10,14,Holy weak; Undead
+Evil Eye,27,606,20,50,10,16,
+Lupin,37,1336,20,75,5,27,Mammal; Projectile
+Cold Eye,40,1894,20,85,10,25,Fire weak; Ice strong
+Zombie Lupin,41,1774,20,89,5,29,Holy weak; Undead; Projectile
+Malady,55,2998,20,167,5,33,Holy weak; Fire strong; Ice strong
+Echopus,45,2163,20,107,10,28,Lightning weak
+Duskmander,50,2682,20,133,10,30,Ice weak; Poison strong
+Zombie Mushmom,55,66640,20,668,10,37,BOSS; AUTO-AGG; HP +666; MP +22; Holy weak; Undead; Jump
+Dark Stone Golem,58,5428,25,192,5,31,Holy weak; Fire strong; Poison strong
+Taurospear,75,12535,25,429,5,48,HP +120; MP +15; Ice weak; Lightning strong; Magic
+Wooden Mask,23,462,30,43,0,14,
+Jr. Boogie 1,35,1395,50,69,50,26,Poison strong
+Jr. Boogie 2,35,1395,50,69,50,26,Poison strong
+Iron Hog,28,572,100,52,500,17,Lightning weak
+Fairy 2,29,593,500,54,0,20,Holy strong; Lightning strong; Poison weak
+Fairy 3,29,593,500,54,0,20,Holy strong; Lightning strong; Poison weak
+Fairy 4,29,593,500,54,0,20,Holy strong; Lightning strong; Poison weak`;
 
-// Magic Attack consumables. Only one can be active at a time.
+// Attack consumables. Only one can be active at a time.
 const POTIONS = {
-  sap: { name: 'Sap of Ancient Tree', matk: 12, minutes: 5 },
-  magic_potion: { name: 'Magic Potion', matk: 10, minutes: 10 },
+  sap: { kind: 'magic', name: 'Sap of Ancient Tree', amount: 12, minutes: 5 },
+  magic_potion: { kind: 'magic', name: 'Magic Potion', amount: 10, minutes: 10 },
+  drakes_blood: { kind: 'phys', name: "Drake's Blood", amount: 12, minutes: 5 },
+  warrior_potion: { kind: 'phys', name: 'Warrior Potion', amount: 10, minutes: 10 },
 };
 
 // 100% "Lesser" scrolls: points per scroll and market price in mesos.
@@ -328,24 +399,33 @@ const SCROLLS = {
   critDmg: [['Earring Crit. Damage', 1, 800000]],
 };
 
-// Meditation's Magic Attack by skill level. Lv14 = +18 and Lv20 = +25 were read in game, the rest is estimated.
+// Meditation's Magic Attack by skill level: Lv1 = +5 ... Lv19 = +23, Lv20 = +25.
 const MEDITATION_MAX = 20;
 const meditationMatk = lv => lv >= MEDITATION_MAX ? 25 : lv + 4;
 const meditationLevel = matk => matk >= 25 ? MEDITATION_MAX : Math.max(0, Math.min(MEDITATION_MAX - 1, matk - 4));
 
 // Each class keeps its own character (level, stats, buffs, what-if bonus, skills).
-const PLAYER_KEYS = ['level', 'int', 'matk', 'buffOn', 'buffMatk', 'critRate', 'critDmg', 'potion', 'whatLevels', 'whatInt', 'whatMatk', 'whatCritRate', 'whatCritDmg', 'skillLv'];
+const BLANK = { level: 1, int: 4, matk: 0, buffOn: false, buffMatk: 0, luk: 4, str: 4, dex: 4, watk: 0, ap: 0, acc: 0,
+  critRate: 5, critDmg: 20, potion: '', whatLevels: 0, whatInt: 0, whatMatk: 0, whatLuk: 0, whatDex: 0, whatWatk: 0,
+  whatCritRate: 0, whatCritDmg: 0, skillLv: {} };
+const PLAYER_KEYS = Object.keys(BLANK);
 const DEFAULT_PROFILES = {
-  il_wizard: { level: 50, int: 260, matk: 90, buffOn: true, buffMatk: 25, critRate: 7, critDmg: 27, potion: '', whatLevels: 0, whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
+  il_wizard: { ...BLANK, level: 50, int: 260, matk: 90, buffOn: true, buffMatk: 25, acc: 107, critRate: 7, critDmg: 27,
     skillLv: { energy_bolt: 2, magic_claw: 20, cold_beam: 30, thunder_bolt: 4 } },
-  // Shoshi20: Magic 198 (+18) = floor(190/2) + 85 + 18. The wizard's Meditation has since gone from +18 to +25.
-  cleric: { level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 25, critRate: 7, critDmg: 21, potion: '', whatLevels: 0, whatInt: 0, whatMatk: 0, whatCritRate: 0, whatCritDmg: 0,
+  // Magic 198 (+18) = floor(190/2) + 85 + 18 in game. The party's Meditation has since gone from +18 to +25.
+  cleric: { ...BLANK, level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 25, acc: 86, critRate: 7, critDmg: 21,
     skillLv: { energy_bolt: 1, magic_claw: 20, holy_arrow: 28 } },
+  // Made-up level 50 examples: all AP in LUK beyond the DEX the weapon needs, a level 50 weapon with 7 Lesser scrolls.
+  assassin: { ...BLANK, level: 50, luk: 224, str: 4, dex: 60, watk: 66, acc: 106, critRate: 20, critDmg: 55,
+    skillLv: { lucky_seven: 20, drain: 0, claw_mastery: 20, critical_throw: 30 } },
+  bandit: { ...BLANK, level: 50, luk: 229, str: 4, dex: 55, watk: 75, acc: 105, critRate: 25, critDmg: 20,
+    skillLv: { double_stab: 20, savage_blow: 30, dagger_mastery: 20 } },
 };
+
 const DEFAULTS = {
   cls: 'il_wizard', ...structuredClone(DEFAULT_PROFILES.il_wizard), profiles: structuredClone(DEFAULT_PROFILES),
   sims: 1000, aoeTargets: 1, showBosses: false, minLv: '', maxLv: '', minHp: 0,
-  mobsCsv: DEFAULT_MOBS_CSV, sortKey: 'expPerCast', sortDir: -1,
+  mobsCsv: DEFAULT_MOBS_CSV, sortKey: 'expPerCast', sortDir: -1, noteClosed: false,
 };
 
 const STORE_KEY = 'msc-mage-calc-v10';
@@ -379,25 +459,60 @@ function readSaved() {
   return old;
 }
 
+// Saves from before Accuracy, W.DEF and Evasion existed.
+function upgradeSaved(saved) {
+  const a = KINDS.magic.acc;
+  for (const [c, p] of Object.entries(saved.profiles || {})) {
+    const d = DEFAULT_PROFILES[c];
+    if (!d || p.acc !== undefined) continue;
+    p.acc = Math.max(1, Math.floor(d.acc + a.main * ((p.int ?? d.int) - d.int) + a.level * ((p.level ?? d.level) - d.level)));
+  }
+  if (typeof saved.mobsCsv === 'string') saved.mobsCsv = upgradeMobsCsv(saved.mobsCsv);
+  if (saved.sortKey === 'mdef') saved.sortKey = 'def';
+}
+function upgradeMobsCsv(csv) {
+  const [head, ...def] = DEFAULT_MOBS_CSV.split('\n');
+  if (/^name\s*,.*wdef/i.test(csv.trim())) return csv;
+  const extra = Object.fromEntries(def.map(l => { const p = l.split(','); return [p[0], p.slice(5, 7)]; }));
+  const lines = csv.split(/\r?\n/).filter(l => l.trim() && !/^name\s*,/i.test(l.trim()));
+  return [head, ...lines.map(l => { const p = l.split(','); return [...p.slice(0, 5), ...(extra[p[0].trim()] || [0, 0]), ...p.slice(5)].join(','); })].join('\n');
+}
+
 // Copy the active character into its class profile, or load a profile into the active fields.
 function storeProfile() { state.profiles[state.cls] = structuredClone(Object.fromEntries(PLAYER_KEYS.map(k => [k, state[k]]))); }
 function loadProfile(cls) { Object.assign(state, structuredClone(state.profiles[cls] || DEFAULT_PROFILES[cls])); state.cls = cls; }
 
-const FORMULAS = [
-  'MagicTotal (the "Magic" stat in the game window) = floor(INT / 2) + EquipMATK + Meditation + potion',
-  'S = SkillBasicAttack / 100',
-  'm = (MasteryLevel / 10 + 0.1) * 0.7',
-  'MIN = S * MagicTotal * (1 + INT * m / 125)',
-  'MAX = S * MagicTotal * (1 + INT / 125)',
-  'Raw roll = uniform(MIN, MAX), rolled separately for every hit',
-  'Defense: hit = Raw * 100 / (MDEF + 100)',
-  'Element: weak x1.25, strong (resistant) x0.75, immune x0, neutral x1',
-  'Higher-level target (Gap = MobLv - PlayerLv): Gap<=0: 1; 1..9: 1/(1 + Gap^2*0.005); >=10: 1/(1 + Gap*0.05)',
-  'Critical: with probability CritRate, hit *= (1 + CritDmgBonus)',
-  'Final hit = trunc(clamp(value, 1, 99999))',
-  'Casts to kill = average over N simulated kills (Magic Claw = 2 hits per cast)',
-  'EXP per cast = EXP / casts to kill (x targets for Thunder Bolt when AoE targets > 1)',
-];
+const FORMULAS = {
+  magic: [
+    'MagicTotal (the "Magic" stat in the game window) = floor(INT / 2) + EquipMATK + Meditation + potion',
+    'S = SkillBasicAttack / 100',
+    'm = (SkillMasteryLevel / 10 + 0.1) * 0.7',
+    'MIN = S * MagicTotal * (1 + INT * m / 125)',
+    'MAX = S * MagicTotal * (1 + INT / 125)',
+    'Raw roll = uniform(MIN, MAX), rolled separately for every hit',
+  ],
+  phys: [
+    'K = skill damage % / 100;  W = Weapon Attack (weapon + gloves + stars);  Q = STR + DEX',
+    'A = Attack Power (Claw Mastery, potion, Steal and other buffs)',
+    'm = (WeaponMasteryLevel / 10 + 0.1) * 0.7;  Lucky Seven always uses m = 0.5',
+    'M = weapon multiplier: dagger stab 2.0 (Double Stab, Savage Blow), claw throw 2.5 (Drain), Lucky Seven 3.0',
+    'Raw roll = K * W * (uniform(0.8, 1.0) + (uniform(LUK * m, LUK) * M + Q + 2 * A) / 100), rolled for every hit',
+    'The crit values are the totals from the stat window; passive skills are assumed to be included there',
+  ],
+  common: [
+    'Defense: hit = Raw * 100 / (DEF + 100), with M.DEF for spells and W.DEF for weapon skills',
+    'Element: weak x1.25, strong (resistant) x0.75, immune x0, neutral x1',
+    'Higher-level target (Gap = MobLv - PlayerLv): Gap<=0: 1; 1..9: 1/(1 + Gap^2*0.005); >=10: 1/(1 + Gap*0.05)',
+    'Critical: with probability CritRate, hit *= (1 + CritDmgBonus)',
+    'Hit chance (only when Accuracy is filled in): A = Accuracy * 100 / (10 * max(0, Gap) + 255);  f = 0.15 + 0.20 / (1 + exp((A - Evasion) / 12))',
+    '  the hit lands when A * uniform(1 - f, 1 + f) >= Evasion, checked separately for every hit (assumed)',
+    'Final hit = trunc(clamp(value, 1, 99999))',
+    'Casts to kill = average over N simulated kills, all hits of a skill counted as one cast',
+    'EXP per cast = EXP / casts to kill (x targets for Thunder Bolt when AoE targets > 1)',
+    'Attack speed is not included: this is EXP per use of a skill, not per second',
+  ],
+};
+const formulas = () => [...FORMULAS[CLASSES[state.cls].kind], ...FORMULAS.common];
 
 // Monster image files: img/<file>
 const MOB_IMG = { 'Snail': '2.gif', 'Blue Snail': '3.gif', 'Shroom': '4.gif', 'Stump': '6.gif', 'Pig': '8.gif', 'Orange Mushroom': '9.gif', 'Ribbon Pig': '10.gif', 'Dark Stump': '11.gif', 'Axe Stump': '15.gif', 'Horny Mushroom': '19.gif', 'Dark Axe Stump': '20.gif', 'Ligator': '29.gif', 'Fire Boar': '30.gif', 'Jr. Wraith': '32.gif', 'Tortie': '41.gif', 'Wraith': '43.gif', 'Croco': '46.gif', 'Wild Kargo': '51.gif', 'Rocky Mask': '64.png', 'Slime': '7.gif', 'Jr. Necki': '18.gif', 'Stone Golem': '48.gif', 'Tauromacis': '52.gif', 'Glowshroom': '54.png', 'Rotten Mushroom': '62.png', 'Bubbling': '14.gif', 'Blue Mushroom': '16.gif', 'Wild Boar': '22.gif', 'Curse Eye': '31.gif', 'Lorang': '36.gif', 'Clang': '44.gif', 'Raffle': '55.png', 'Aqumander': '57.png', 'Rafflesia': '59.png', 'Myewood': '61.png', 'Sporewood': '63.png', 'Rotten Mushmom': '700003.png', 'Mano': '700004.gif', 'Shade': '700006.png', 'Stumpy': '700007.png', 'King Clang': '700009.png', 'Red Snail': '5.gif', 'Octopus': '12.gif', 'Stirge': '17.png', 'Ghost Stump': '39.png', 'Copper Drake': '40.gif', 'Drake': '45.gif', 'Red Drake': '50.gif', 'Golden Stirge': '56.png', 'Skeledog': '65.png', 'Mummydog': '66.png', 'Skeleton Soldier': '67.png', 'Officer Skeleton': '68.png', 'Commander Skeleton': '69.png', 'Mushmom': '700000.gif', 'Jr. Balrog': '700001.gif', 'Green Mushroom': '13.gif', 'Zombie Mushroom': '21.gif', 'Evil Eye': '23.gif', 'Lupin': '35.gif', 'Cold Eye': '37.gif', 'Zombie Lupin': '38.gif', 'Malady': '47.png', 'Echopus': '58.png', 'Duskmander': '60.png', 'Zombie Mushmom': '700002.gif', 'Dark Stone Golem': '49.gif', 'Taurospear': '53.gif', 'Wooden Mask': '42.png', 'Jr. Boogie 1': '33.gif', 'Jr. Boogie 2': '34.gif', 'Iron Hog': '24.gif', 'Fairy 2': '26.gif', 'Fairy 3': '27.gif', 'Fairy 4': '28.gif' };
@@ -409,6 +524,7 @@ function loadState() {
   try {
     const saved = readSaved();
     if (saved && typeof saved === 'object') {
+      upgradeSaved(saved);
       const profiles = structuredClone(DEFAULT_PROFILES);
       for (const [c, p] of Object.entries(saved.profiles || {})) {
         if (profiles[c]) profiles[c] = { ...profiles[c], ...p, skillLv: { ...profiles[c].skillLv, ...(p.skillLv || {}) } };
@@ -444,8 +560,10 @@ function parseMobs(csv) {
     const parts = line.split(',');
     if (parts.length < 5) { errors.push(i + 1); return; }
     const [name, lvl, hp, mdef, exp] = parts;
-    const attrs = parts.slice(5).join(',').trim();
-    const m = { name: name.trim(), lvl: +lvl, hp: +hp, mdef: +mdef, exp: +exp, attrs };
+    // wdef and eva may be left out: the attributes then follow exp directly.
+    const full = parts.length >= 7 && [parts[5], parts[6]].every(v => v.trim() !== '' && Number.isFinite(+v));
+    const attrs = parts.slice(full ? 7 : 5).join(',').trim();
+    const m = { name: name.trim(), lvl: +lvl, hp: +hp, mdef: +mdef, exp: +exp, wdef: full ? +parts[5] : 0, eva: full ? +parts[6] : 0, attrs };
     if (!m.name || [m.lvl, m.hp, m.mdef, m.exp].some(v => !Number.isFinite(v)) || m.hp <= 0) { errors.push(i + 1); return; }
     m.boss = /\bBOSS\b/i.test(attrs);
     m.elems = parseElements(attrs);
@@ -479,27 +597,82 @@ function levelScale(mobLv, playerLv) {
 }
 
 // ---------- Damage ----------
-// INT and Magic Attack in effect, including the what-if boxes.
-// "Levels ahead" adds 5 INT per level (the AP), on top of the INT what-if box (gear and scrolls).
+// Stats in effect, including the what-if boxes. main = INT or LUK, atk = Magic Attack or Weapon Attack.
+// "Levels ahead" adds 5 main stat per level (the AP), on top of the main stat what-if box (gear and scrolls).
 function levelsAhead() { return Math.max(0, +state.whatLevels || 0); }
 function playerLevel() { return (+state.level || 1) + levelsAhead(); }
-function totalInt() { return Math.max(0, (+state.int || 0) + 5 * levelsAhead() + (+state.whatInt || 0)); }
-function totalMatk() {
-  return (+state.matk || 0) + (state.buffOn ? (+state.buffMatk || 0) : 0)
-    + (POTIONS[state.potion]?.matk || 0) + (+state.whatMatk || 0);
+function totalMain() { return Math.max(0, (+state[kind().main] || 0) + 5 * levelsAhead() + (+state[kind().whatMain] || 0)); }
+function potionAmount() { const p = POTIONS[state.potion]; return p && p.kind === CLASSES[state.cls].kind ? p.amount : 0; }
+function totalAtk() {
+  if (isPhys()) return Math.max(0, (+state.watk || 0) + (+state.whatWatk || 0));
+  return (+state.matk || 0) + (state.buffOn ? (+state.buffMatk || 0) : 0) + potionAmount() + (+state.whatMatk || 0);
 }
+function totalSub() { return isPhys() ? Math.max(0, (+state.str || 0) + (+state.dex || 0) + (+state.whatDex || 0)) : 0; }
+function totalAp() { return isPhys() ? (+state.ap || 0) + potionAmount() + passiveSum('ap') : 0; }
 function totalCritRate() { return Math.max(0, Math.min(100, (+state.critRate || 0) + (+state.whatCritRate || 0))); }
 function totalCritDmg() { return Math.max(0, (+state.critDmg || 0) + (+state.whatCritDmg || 0)); }
-function magicTotal() { return Math.max(0, Math.floor(totalInt() / 2) + totalMatk()); }
+function magicTotal() { return Math.max(0, Math.floor(totalMain() / 2) + totalAtk()); }
+function stats() {
+  return { main: totalMain(), atk: totalAtk(), sub: totalSub(), ap: totalAp(), mastery: passiveSum('mastery'),
+    rate: totalCritRate(), dmg: totalCritDmg(), level: playerLevel(), moreAcc: 0 };
+}
+
+function passiveRow(key, level = state.skillLv[key]) {
+  const p = PASSIVES[key], row = p.table[Math.min(level | 0, p.table.length) - 1];
+  return Object.fromEntries(p.gives.map((g, i) => [g, row ? row[i] : 0]));
+}
+function passiveSum(what) { return CLASSES[state.cls].passives.reduce((s, k) => s + (passiveRow(k)[what] || 0), 0); }
+
+function skillRow(key, level = state.skillLv[key]) {
+  const lv = level | 0;
+  if (lv <= 0) return null;
+  const sk = SKILLS[key], n = Math.min(lv, sk.table.length), [mp, atk, x] = sk.table[n - 1];
+  return sk.mult ? { lv: n, mp, atk, hits: x } : { lv: n, mp, atk, mastery: x, hits: sk.hits };
+}
+const masteryFactor = lv => (lv / 10 + 0.1) * 0.7;
+
+// One hit before monster modifiers and crits: base + u1 * roll + u2 * roll2, with u1 and u2 uniform in 0..1.
+function hitModel(key, s = stats(), lv = state.skillLv[key]) {
+  const row = skillRow(key, lv);
+  if (!row) return null;
+  const sk = SKILLS[key], K = row.atk / 100;
+  let base, roll, roll2 = 0, m;
+  if (sk.mult) {
+    m = sk.m ?? masteryFactor(s.mastery);
+    const KW = K * s.atk, P = s.main * sk.mult / 100;
+    base = KW * (0.8 + P * m + (s.sub + 2 * s.ap) / 100);
+    roll = KW * P * (1 - m);
+    roll2 = KW * 0.2;
+  } else {
+    m = masteryFactor(row.mastery);
+    // INT adds half a Magic point each, so the gain per INT uses INT / 2 without rounding (smooth).
+    const SM = K * Math.max(0, (s.smooth ? s.main / 2 : Math.floor(s.main / 2)) + s.atk);
+    base = SM * (1 + s.main * m / 125);
+    roll = SM * s.main * (1 - m) / 125;
+  }
+  return { ...row, m, base, roll, roll2, min: base, max: base + roll + roll2 };
+}
 
 // Exact average damage of one cast before monster modifiers, crits included.
-// INT adds half a Magic point each, so the gain per INT uses INT / 2 without rounding.
-function avgCastRaw(key, { int = totalInt(), matk = totalMatk(), rate = totalCritRate(), dmg = totalCritDmg(), smooth = false, lv = state.skillLv[key] } = {}) {
-  const row = skillRow(key, lv);
-  if (!row) return 0;
-  const m = (row.mastery / 10 + 0.1) * 0.7;
-  const MT = Math.max(0, (smooth ? int / 2 : Math.floor(int / 2)) + matk);
-  return SKILLS[key].hits * row.atk / 100 * MT * (1 + int * (1 + m) / 250) * (1 + Math.min(rate, 100) / 100 * dmg / 100);
+function avgCastRaw(key, o = {}, lv = state.skillLv[key]) {
+  const s = { ...stats(), ...o }, h = hitModel(key, s, lv);
+  return h ? h.hits * (h.min + h.max) / 2 * (1 + Math.min(s.rate, 100) / 100 * s.dmg / 100) : 0;
+}
+
+// Chance that one hit lands. Without an Accuracy value misses are ignored.
+function hitChance(mob, s = stats()) {
+  if (!(+state.acc > 0) || !(mob.eva > 0)) return 1;
+  const a = kind().acc;
+  const acc = Math.floor(+state.acc + a.main * (s.main - (+state[kind().main] || 0)) + a.level * (s.level - (+state.level || 1))
+    + (a.dex || 0) * (+state.whatDex || 0) + s.moreAcc);
+  const A = Math.max(0.01, acc * 100 / (10 * Math.max(0, mob.lvl - s.level) + 255));
+  const f = 0.15 + 0.20 / (1 + Math.exp((A - mob.eva) / 12));
+  return Math.max(0, Math.min(1, (1 + f - mob.eva / A) / (2 * f)));
+}
+
+// Everything the monster does to a hit that lands.
+function mobMult(mob, key, level) {
+  return 100 / (mob[kind().def] + 100) * elemMult(mob, SKILLS[key].element) * levelScale(mob.lvl, level);
 }
 
 // Strongest single-target skill: the one the gain figures describe.
@@ -509,38 +682,17 @@ function mainSkill() {
 }
 
 function statGains(key) {
-  const base = { int: totalInt(), matk: totalMatk(), rate: totalCritRate(), dmg: totalCritDmg(), smooth: true };
-  const now = avgCastRaw(key, base);
-  const gain = k => avgCastRaw(key, { ...base, [k]: base[k] + 1 }) - now;
-  return { int: gain('int'), matk: gain('matk'), critDmg: gain('dmg'), critRate: gain('rate') };
-}
-
-function skillRow(key, level = state.skillLv[key]) {
-  const lv = level | 0;
-  if (lv <= 0) return null;
-  const t = SKILLS[key].table;
-  const [mp, atk, mastery] = t[Math.min(lv, t.length) - 1];
-  return { lv: Math.min(lv, t.length), mp, atk, mastery };
-}
-
-function rawRange(key) {
-  const row = skillRow(key);
-  if (!row) return null;
-  const S = row.atk / 100;
-  const m = (row.mastery / 10 + 0.1) * 0.7;
-  const MT = magicTotal(), INT = totalInt();
-  return { ...row, m, min: S * MT * (1 + INT * m / 125), max: S * MT * (1 + INT / 125) };
+  const base = { ...stats(), smooth: true }, now = avgCastRaw(key, base);
+  return Object.fromEntries(['main', 'atk', 'sub', 'rate', 'dmg'].map(k => [k, avgCastRaw(key, { ...base, [k]: base[k] + 1 }) - now]));
 }
 
 // Simulate kills; returns average casts to kill and average damage per cast.
-function simulate(mob, key, range, n) {
-  const sk = SKILLS[key];
-  const mult = (100 / (mob.mdef + 100)) * elemMult(mob, sk.element) * levelScale(mob.lvl, playerLevel());
+function simulate(mob, key, h, n) {
+  const mult = mobMult(mob, key, playerLevel()), hit = hitChance(mob);
   const c = totalCritRate() / 100, d = totalCritDmg() / 100;
-  const lo = range.min * mult, span = (range.max - range.min) * mult;
-  const avgHit = (lo + span / 2) * (1 + c * d);
-  const avgCast = avgHit * sk.hits;
-  if (mult <= 0) return { casts: Infinity, avgCast: 0 };
+  const lo = h.base * mult, span = h.roll * mult, span2 = h.roll2 * mult;
+  const avgCast = (lo + (span + span2) / 2) * (1 + c * d) * hit * h.hits;
+  if (!(avgCast > 0)) return { casts: Infinity, avgCast: 0 };
   // Very large HP pools: analytic estimate is accurate and far cheaper.
   if (mob.hp / Math.max(avgCast, 1) > 60) return { casts: mob.hp / avgCast + 0.5, avgCast };
   let total = 0;
@@ -548,8 +700,9 @@ function simulate(mob, key, range, n) {
     let hp = mob.hp, casts = 0;
     while (hp > 0) {
       casts++;
-      for (let h = 0; h < sk.hits && hp > 0; h++) {
-        let x = lo + Math.random() * span;
+      for (let i = 0; i < h.hits && hp > 0; i++) {
+        if (hit < 1 && Math.random() >= hit) continue;
+        let x = lo + Math.random() * span + (span2 ? Math.random() * span2 : 0);
         if (Math.random() < c) x *= 1 + d;
         hp -= Math.max(1, Math.min(99999, Math.trunc(x)));
       }
@@ -559,52 +712,68 @@ function simulate(mob, key, range, n) {
   return { casts: total / n, avgCast };
 }
 
+// Only the wizard can put points in Meditation; a cleric gets it from a party member.
+function ownMeditation() { return CLASSES[state.cls].ownMeditation && state.buffOn; }
+
+// Skills that raise damage without attacking: at(n) = the stats that change when the skill is at level n.
+function boosts() {
+  const s = stats();
+  const out = CLASSES[state.cls].passives.map(k => {
+    const now = passiveRow(k);
+    return { name: PASSIVES[k].name, lv: state.skillLv[k] | 0, max: PASSIVES[k].table.length,
+      at: n => Object.fromEntries(Object.entries(passiveRow(k, n)).map(([g, v]) => [g, s[g] + v - now[g]])) };
+  });
+  if (ownMeditation()) out.push({ name: 'Meditation', lv: meditationLevel(+state.buffMatk || 0), max: MEDITATION_MAX,
+    at: n => ({ atk: s.atk + meditationMatk(n) - (+state.buffMatk || 0) }) });
+  return out;
+}
+
 // What one more skill point is worth: gain in the skill's own damage, and in the best single-target damage.
 function skillPointGains(mainKey) {
   const now = avgCastRaw(mainKey, { smooth: true });
   const out = CLASSES[state.cls].skills.map(k => {
     const lv = state.skillLv[k] | 0, name = SKILLS[k].name;
     if (lv >= SKILLS[k].table.length) return { name, lv, maxed: true, gain: 0 };
-    const next = avgCastRaw(k, { smooth: true, lv: lv + 1 });
-    return { name, lv, own: next - avgCastRaw(k, { smooth: true }), aoe: SKILLS[k].aoe, gain: SKILLS[k].aoe ? 0 : Math.max(0, next - now), estimated: SKILLS[k].estimated };
+    const next = avgCastRaw(k, { smooth: true }, lv + 1);
+    return { name, lv, own: next - avgCastRaw(k, { smooth: true }), aoe: SKILLS[k].aoe, gain: SKILLS[k].aoe ? 0 : Math.max(0, next - now) };
   });
-  if (ownMeditation()) {
-    const lv = meditationLevel(+state.buffMatk || 0);
-    const gain = lv >= MEDITATION_MAX ? 0
-      : avgCastRaw(mainKey, { smooth: true, matk: totalMatk() + meditationMatk(lv + 1) - state.buffMatk }) - now;
-    out.push({ name: 'Meditation', lv, maxed: lv >= MEDITATION_MAX, own: gain, gain, estimated: true });
+  for (const b of boosts()) {
+    const gain = b.lv >= b.max ? 0 : avgCastRaw(mainKey, { smooth: true, ...b.at(b.lv + 1) }) - now;
+    out.push({ name: b.name, lv: b.lv, maxed: b.lv >= b.max, own: gain, gain });
   }
   return out.sort((a, b) => b.gain - a.gain);
 }
-// Only the wizard can put points in Meditation; a cleric gets it from a party member.
-function ownMeditation() { return state.cls === 'il_wizard' && state.buffOn; }
 
 // ---------- One cast fewer ----------
 const KILL_SURE = 0.9, KILL_SAMPLES = 4000, KILL_MAX_CASTS = 60;
-// The same fixed rolls for every check, so more damage can never look worse.
-const killRolls = (() => {
-  let s = 12345;
-  const a = new Float32Array(KILL_SAMPLES * KILL_MAX_CASTS * 2 * 2);
-  for (let i = 0; i < a.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; a[i] = s / 4294967296; }
-  return a;
-})();
+// The same fixed rolls for every check, so more damage can never look worse. Three rolls per hit.
+let killRollsBuf = new Float32Array(0);
+function killRolls(hits) {
+  const need = KILL_SAMPLES * KILL_MAX_CASTS * hits * 3;
+  if (killRollsBuf.length < need) {
+    killRollsBuf = new Float32Array(need);
+    let s = 12345;
+    for (let i = 0; i < need; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; killRollsBuf[i] = s / 4294967296; }
+  }
+  return killRollsBuf;
+}
 
 // Sorted casts to kill over the fixed rolls (KILL_MAX_CASTS + 1 = not dead by then).
-function killCasts(mob, key, { int = totalInt(), matk = totalMatk(), level = playerLevel(), lv = state.skillLv[key] } = {}) {
-  const row = skillRow(key, lv), out = new Uint8Array(KILL_SAMPLES);
-  if (!row) return out.fill(KILL_MAX_CASTS + 1);
-  const sk = SKILLS[key], m = (row.mastery / 10 + 0.1) * 0.7;
-  const base = row.atk / 100 * Math.max(0, Math.floor(int / 2) + matk)
-    * (100 / (mob.mdef + 100)) * elemMult(mob, sk.element) * levelScale(mob.lvl, level);
-  const lo = base * (1 + int * m / 125), span = base * (1 + int / 125) - lo;
-  const c = totalCritRate() / 100, d = 1 + totalCritDmg() / 100;
+function killCasts(mob, key, o = {}, lv = state.skillLv[key]) {
+  const s = { ...stats(), ...o }, h = hitModel(key, s, lv), out = new Uint8Array(KILL_SAMPLES);
+  if (!h) return out.fill(KILL_MAX_CASTS + 1);
+  const mult = mobMult(mob, key, s.level), rolls = killRolls(h.hits);
+  const lo = h.base * mult, span = h.roll * mult, span2 = h.roll2 * mult;
+  // One roll decides crit, normal hit or miss.
+  const hit = hitChance(mob, s), crit = hit * Math.min(s.rate, 100) / 100, d = 1 + s.dmg / 100;
   for (let n = 0; n < KILL_SAMPLES; n++) {
-    let hp = mob.hp, casts = 0, i = n * KILL_MAX_CASTS * 4;
+    let hp = mob.hp, casts = 0, i = n * KILL_MAX_CASTS * h.hits * 3;
     while (hp > 0 && casts <= KILL_MAX_CASTS) {
       casts++;
       if (casts > KILL_MAX_CASTS) break;
-      for (let h = 0; h < sk.hits; h++, i += 2) {
-        const x = (lo + killRolls[i] * span) * (killRolls[i + 1] < c ? d : 1);
+      for (let k = 0; k < h.hits; k++, i += 3) {
+        if (rolls[i + 2] >= hit) continue;
+        const x = (lo + rolls[i] * span + rolls[i + 1] * span2) * (rolls[i + 2] < crit ? d : 1);
         hp -= Math.max(1, Math.min(99999, Math.trunc(x)));
       }
     }
@@ -626,50 +795,57 @@ function smallest(max, ok) {
 function oneCastFewer(mob) {
   const key = mob.bestSkill;
   if (!key || !(mob.avgCast > 0) || mob.hp / mob.avgCast > KILL_MAX_CASTS * 0.8) return null;
-  const now = killCasts(mob, key), sure = sureCasts(now);
+  const now = killCasts(mob, key), sure = sureCasts(now), s = stats();
   const share = n => now.filter(x => x <= n).length / KILL_SAMPLES;
   const res = { key, sure, share: share(sure), shareLess: share(sure - 1) };
-  if (sure <= 1) return res;
-  const target = sure - 1, int = totalInt(), matk = totalMatk(), level = playerLevel();
-  const ok = (o, k = key) => sureCasts(killCasts(mob, k, o)) <= target;
-  res.int = smallest(2000, n => ok({ int: int + n }));
-  res.matk = smallest(2000, n => ok({ matk: matk + n }));
-  res.levels = smallest(100, n => ok({ level: level + n, int: int + 5 * n }));
-  res.levelOnly = smallest(Math.max(0, mob.lvl - level), n => ok({ level: level + n }));
+  if (sure <= 1 || sure > KILL_MAX_CASTS) return sure <= 1 ? res : null;
+  const target = sure - 1;
+  const ok = (o, k = key, lv = state.skillLv[k]) => sureCasts(killCasts(mob, k, o, lv)) <= target;
+  res.main = smallest(2000, n => ok({ main: s.main + n }));
+  res.atk = smallest(2000, n => ok({ atk: s.atk + n }));
+  res.levels = smallest(100, n => ok({ level: s.level + n, main: s.main + 5 * n }));
+  res.levelOnly = smallest(Math.max(0, mob.lvl - s.level), n => ok({ level: s.level + n }));
   // With several Thunder Bolt targets, another skill's casts are not comparable.
   const keys = mob.bestTargets > 1 ? [key] : CLASSES[state.cls].skills;
   res.points = keys.map(k => {
     const lv = state.skillLv[k] | 0;
-    return { name: SKILLS[k].name, n: smallest(SKILLS[k].table.length - lv, n => ok({ lv: lv + n }, k)) };
-  });
-  if (ownMeditation()) {
-    const lv = meditationLevel(+state.buffMatk || 0);
-    res.points.push({ name: 'Meditation', n: smallest(MEDITATION_MAX - lv, n => ok({ matk: matk - state.buffMatk + meditationMatk(lv + n) })) });
-  }
-  res.points = res.points.filter(p => p.n).sort((a, b) => a.n - b.n);
+    return { name: SKILLS[k].name, n: smallest(SKILLS[k].table.length - lv, n => ok({}, k, lv + n)) };
+  }).concat(boosts().map(b => ({ name: b.name, n: smallest(b.max - b.lv, n => ok(b.at(b.lv + n))) })))
+    .filter(p => p.n).sort((a, b) => a.n - b.n);
   return res;
+}
+
+// How often hits land, and the Accuracy that is missing. Empty when nothing misses.
+function hitText(mob) {
+  const s = stats(), hit = hitChance(mob, s);
+  if (hit >= 0.995) return [];
+  const need = min => smallest(1000, n => hitChance(mob, { ...s, moreAcc: n }) >= min);
+  const full = need(0.995), first = need(0.01);
+  if (hit < 0.01) return [`סיכוי פגיעה: 0%.` + (first ? ` חסרים ${first} Accuracy כדי להתחיל לפגוע` + (full ? `, ו-${full} כדי לפגוע תמיד.` : '.') : '')];
+  return [`סיכוי פגיעה: ${Math.round(hit * 100)}%.` + (full ? ` חסרים ${full} Accuracy כדי לפגוע תמיד.` : '')];
 }
 
 function oneCastFewerText(mob) {
   const r = oneCastFewer(mob);
-  if (!r) return `${mob.name}: יותר מדי הטלות להריגה, אין טעם לספור הטלה אחת פחות.`;
+  if (!r) return [`${mob.name}:`, ...hitText(mob), ...(mob.bestSkill ? ['יותר מדי הטלות להריגה, אין טעם לספור הטלה אחת פחות.'] : [])].join('\n');
   const pct = v => (v > 0.995 && v < 1 ? 'ב-99' : v > 0 && v < 0.005 ? 'בפחות מ-1' : 'ב-' + Math.round(v * 100)) + '%';
   const casts = n => n === 1 ? 'הטלה אחת' : `${n} הטלות`;
-  const head = `${mob.name} עם ${SKILLS[r.key].name}:`;
-  if (r.sure <= 1) return `${head}\nמתה בהטלה אחת ${pct(r.share)} מההריגות. עוד נזק כמעט לא יעזור כאן.`;
-  const need = (n, text) => n ? text(n) : 'לא מספיק לבד';
-  return [head, `היום: עד ${casts(r.sure)} ${pct(r.share)} מההריגות, עד ${casts(r.sure - 1)} ${pct(r.shareLess)}.`, '',
+  const head = [`${mob.name} עם ${SKILLS[r.key].name}:`, ...hitText(mob)];
+  if (r.sure <= 1) return [...head, `מתה בהטלה אחת ${pct(r.share)} מההריגות. עוד נזק כמעט לא יעזור כאן.`].join('\n');
+  const need = (n, text) => n ? text(n) : 'לא מספיק לבד', K = kind();
+  return [...head, `היום: עד ${casts(r.sure)} ${pct(r.share)} מההריגות, עד ${casts(r.sure - 1)} ${pct(r.shareLess)}.`, '',
     `כדי להרוג בעד ${casts(r.sure - 1)} ב-90% מההריגות חסר אחד מאלה:`,
-    `• INT: ${need(r.int, n => '+' + n)}`,
-    `• Magic Attack: ${need(r.matk, n => '+' + n)}`,
+    `• ${K.mainName}: ${need(r.main, n => '+' + n)}`,
+    `• ${K.atkName}: ${need(r.atk, n => '+' + n)}`,
     `• נקודות סקיל: ${r.points.length ? r.points.map(p => `${p.n} ב-${p.name}`).join(' או ') : 'לא מספיק לבד'}`,
-    `• עליות רמה עם 5 INT לרמה: ${need(r.levels, n => n)}`,
+    `• עליות רמה עם 5 ${K.mainName} לרמה: ${need(r.levels, n => n)}`,
     `• עליות רמה בלי לחלק נקודות: ${mob.lvl <= playerLevel() ? 'לא משפיע (המפלצת לא מעל הרמה שלך)' : need(r.levelOnly, n => n)}`,
   ].join('\n');
 }
 
 // ---------- Rendering ----------
 let results = [];
+const fmt = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
 
 function run() {
   const t0 = performance.now();
@@ -677,17 +853,19 @@ function run() {
   $('mobsStatus').textContent = `${mobs.length} מפלצות` + (errors.length ? ` · שורות לא תקינות: ${errors.join(', ')}` : '');
   const cls = CLASSES[state.cls];
   const ranges = {};
-  cls.skills.forEach(k => { const r = rawRange(k); if (r) ranges[k] = r; });
+  cls.skills.forEach(k => { const r = hitModel(k); if (r) ranges[k] = r; });
   const n = Math.max(100, Math.min(50000, state.sims | 0));
   const targets = Math.max(1, Math.min(6, state.aoeTargets | 0));
 
   results = mobs.map(mob => {
+    mob.def = mob[kind().def];
+    mob.hit = hitChance(mob);
     const options = Object.keys(ranges).map(k => {
       const s = simulate(mob, k, ranges[k], n);
       const t = SKILLS[k].aoe ? targets : 1;
       return { key: k, casts: s.casts, avgCast: s.avgCast, expPerCast: s.casts === Infinity ? 0 : mob.exp * t / s.casts, targets: t };
     }).sort((a, b) => b.expPerCast - a.expPerCast);
-    const best = options[0] || { key: null, casts: NaN, avgCast: 0, expPerCast: 0 };
+    const best = options.find(o => o.expPerCast > 0) || { key: null, casts: Infinity, avgCast: 0, expPerCast: 0 };
     // Skills within 1% of the best EXP/cast count as a tie ("Either").
     const tied = options.filter(o => best.expPerCast > 0 && best.expPerCast - o.expPerCast <= best.expPerCast * 0.01);
     const runner = options.find(o => !tied.includes(o)) || null;
@@ -697,6 +875,9 @@ function run() {
       runner: runner ? runner.expPerCast : 0, options };
   });
   render();
+  // Keep an open monster panel in step with the new numbers.
+  const open = openMob && results.find(r => r.name === openMob);
+  if (open) showMob(open); else if (openMob) closeSheet();
   $('runStatus').textContent = `${n.toLocaleString()} הריגות למפלצת · ${Math.round(performance.now() - t0)}ms`;
 }
 
@@ -736,19 +917,20 @@ function render() {
     return dir * ((va ?? 0) - (vb ?? 0));
   });
   const maxExp = Math.max(1, ...rows.map(r => r.expPerCast));
-  const fmt = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
+  const magic = !isPhys();
+  $('defHead').textContent = kind().defName;
   $('results').querySelector('tbody').innerHTML = rows.map(r => `
-    <tr data-mob="${results.indexOf(r)}">
-      <td class="mob"><span class="pic">${MOB_IMG[r.name] ? `<img src="img/${MOB_IMG[r.name]}" alt="" decoding="sync">` : ''}</span>${esc(r.name)}</td>
+    <tr data-mob="${results.indexOf(r)}"${r.name === openMob ? ' class="open"' : ''}>
+      <td class="mob"><div class="who"><span class="pic">${MOB_IMG[r.name] ? `<img src="img/${MOB_IMG[r.name]}" alt="" decoding="sync">` : ''}</span><span>${esc(r.name)}${r.boss && !magic ? ' <span class="tag boss">BOSS</span>' : ''}</span></div></td>
       <td class="num">${r.lvl}</td>
-      <td class="num">${fmt(r.hp)}</td>
-      <td class="num">${r.mdef}</td>
-      <td class="num">${fmt(r.exp)}</td>
-      <td>${tags(r)}</td>
-      <td title="${esc(skillTooltip(r, fmt))}">${r.tied ? `<span class="skill either">Either</span>`
+      <td class="num wide mid">${fmt(r.hp)}</td>
+      <td class="num wide mid">${r.def}</td>
+      <td class="num wide">${fmt(r.exp)}</td>
+      <td class="for-magic wide">${tags(r)}</td>
+      <td title="${esc(skillTooltip(r))}">${r.tied ? `<span class="skill either">Either</span>`
         : r.bestSkill ? `<span class="skill ${r.bestSkill}">${SKILLS[r.bestSkill].name}${r.bestTargets > 1 ? ' ×' + r.bestTargets : ''}</span>` : '—'}</td>
-      <td class="num">${fmt(r.avgCast)}</td>
-      <td class="num">${fmt(r.casts, 2)}</td>
+      <td class="num wide mid">${fmt(r.avgCast)}</td>
+      <td class="num">${fmt(r.casts, 2)}${r.hit < 0.995 ? `<div class="miss" title="סיכוי שמכה תפגע, לפי ה-Accuracy שלך וה-Evasion של המפלצת">hit ${Math.round(r.hit * 100)}%</div>` : ''}</td>
       <td class="num"><span class="exp">${fmt(r.expPerCast, 1)}</span><div class="bar" style="width:${(r.expPerCast / maxExp * 100).toFixed(1)}%"></div></td>
     </tr>`).join('');
   document.querySelectorAll('th').forEach(th => {
@@ -760,7 +942,7 @@ function render() {
 }
 
 // Hover text for the best-skill cell: every skill's EXP/cast, tied ones marked.
-function skillTooltip(r, fmt) {
+function skillTooltip(r) {
   const head = r.tied ? 'Either – אותו EXP להטלה (הפרש עד 1%):' : 'EXP להטלה לפי סקיל:';
   const lines = r.options.map(o => {
     const mark = r.tied ? (r.tied.includes(o.key) ? '✓ ' : '   ') : (o.key === r.bestSkill ? '★ ' : '   ');
@@ -785,39 +967,79 @@ function tags(r) {
   return out;
 }
 
+// ---------- Details panel: what hovering shows, for a click or a tap ----------
+let openMob = null;
+function showSheet(html) { $('sheetBody').innerHTML = html; $('sheet').hidden = false; }
+function closeSheet() {
+  openMob = null; $('sheet').hidden = true;
+  document.querySelectorAll('tr.open').forEach(tr => tr.classList.remove('open'));
+}
+function showMob(r) {
+  openMob = r.name;
+  document.querySelectorAll('tr[data-mob]').forEach(tr => tr.classList.toggle('open', results[tr.dataset.mob] === r));
+  const elems = Object.entries(r.elems).map(([el, k]) => `${el[0].toUpperCase() + el.slice(1)} ${k}`).join(', ');
+  const meta = [`Lv ${r.lvl}`, `HP ${fmt(r.hp)}`, `${kind().defName} ${r.def}`, `Evasion ${r.eva}`, `EXP ${fmt(r.exp)}`, ...(elems ? [elems] : [])].join(' · ');
+  showSheet(`<h2>${esc(r.name)}</h2><div class="meta" dir="ltr" style="text-align:right">${esc(meta)}</div>`
+    + `<p>${esc(oneCastFewerText(r))}</p><p>${esc(skillTooltip(r))}</p>`);
+}
+
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 function renderDerived() {
-  const MT = magicTotal();
-  const parts = [`floor(${totalInt()}/2)`, state.matk || 0];
-  if (state.buffOn) parts.push(state.buffMatk || 0);
-  if (POTIONS[state.potion]) parts.push(POTIONS[state.potion].matk);
-  if (state.whatMatk) parts.push(state.whatMatk);
-  let text = `Magic = ${parts.join(' + ').replace(/\+ -/g, '- ')} = ${MT}`;
-  if (levelsAhead() || state.whatInt) {
-    const ip = [state.int || 0];
+  const cls = CLASSES[state.cls], K = kind(), phys = isPhys(), s = stats();
+  document.body.dataset.kind = cls.kind;
+  document.body.toggleAttribute('data-aoe', cls.skills.some(k => SKILLS[k].aoe));
+  $('watkHint').textContent = cls.atkHint || '';
+  document.querySelectorAll('.main-name').forEach(el => el.textContent = K.mainName);
+  const same = k => k === 'skillLv' ? JSON.stringify(Object.entries(state.skillLv).sort()) === JSON.stringify(Object.entries(DEFAULT_PROFILES[state.cls].skillLv).sort())
+    : state[k] === DEFAULT_PROFILES[state.cls][k];
+  $('exampleNote').hidden = state.noteClosed || !PLAYER_KEYS.filter(k => k !== 'potion' && !k.startsWith('what')).every(same);
+
+  const sum = parts => parts.join(' + ').replace(/\+ -/g, '- ');
+  const lines = [];
+  if (phys) {
+    const ap = [];
+    if (passiveSum('ap')) ap.push(`${passiveSum('ap')} (Claw Mastery)`);
+    if (potionAmount()) ap.push(`${potionAmount()} (potion)`);
+    if (state.ap) ap.push(`${state.ap} (buffs)`);
+    if (ap.length) lines.push(`Attack Power = ${sum(ap)}` + (ap.length > 1 ? ` = ${s.ap}` : ''));
+    if (state.whatWatk) lines.push(`Weapon Attack = ${sum([state.watk || 0, state.whatWatk])} = ${s.atk}`);
+  } else {
+    const parts = [`floor(${s.main}/2)`, state.matk || 0];
+    if (state.buffOn) parts.push(state.buffMatk || 0);
+    if (potionAmount()) parts.push(potionAmount());
+    if (state.whatMatk) parts.push(state.whatMatk);
+    lines.push(`Magic = ${sum(parts)} = ${magicTotal()}`);
+  }
+  if (levelsAhead() || state[K.whatMain]) {
+    const ip = [state[K.main] || 0];
     if (levelsAhead()) ip.push(`5×${levelsAhead()} (levels)`);
-    if (state.whatInt) ip.push(`${state.whatInt} (gear)`);
-    text += `\nINT = ${ip.join(' + ').replace(/\+ -/g, '- ')} = ${totalInt()}`;
+    if (state[K.whatMain]) ip.push(`${state[K.whatMain]} (gear)`);
+    lines.push(`${K.mainName} = ${sum(ip)} = ${s.main}`);
   }
-  if (levelsAhead()) text += `\nLevel = ${state.level} + ${levelsAhead()} = ${playerLevel()}`;
+  if (levelsAhead()) lines.push(`Level = ${state.level} + ${levelsAhead()} = ${s.level}`);
+  if (phys) {
+    // The stat window's range for a normal attack: a quick check that the inputs are right.
+    const range = (mult, lo) => s.atk * ((lo ? 0.8 : 1) + (s.main * mult * (lo ? masteryFactor(s.mastery) : 1) + s.sub + 2 * s.ap) / 100);
+    lines.push(`ATTACK in the game window should be about ${Math.floor(Math.min(...cls.basic.map(x => range(x, true))))} - ${Math.floor(Math.max(...cls.basic.map(x => range(x, false))))}`);
+  }
   const main = mainSkill();
-  if (main && (levelsAhead() || state.whatInt || state.whatMatk || state.whatCritRate || state.whatCritDmg)) {
-    const now = avgCastRaw(main);
-    const before = avgCastRaw(main, { int: +state.int || 0, matk: totalMatk() - (+state.whatMatk || 0),
-      rate: +state.critRate || 0, dmg: +state.critDmg || 0 });
-    const pct = before ? (now / before - 1) * 100 : 0;
-    text += `\n${SKILLS[main].name} avg: ${before.toFixed(0)} → ${now.toFixed(0)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+  const changed = ['whatLevels', 'whatCritRate', 'whatCritDmg', K.whatMain, K.whatAtk, ...(phys ? ['whatDex'] : [])];
+  if (main && changed.some(k => +state[k])) {
+    const before = avgCastRaw(main, { main: +state[K.main] || 0, atk: s.atk - (+state[K.whatAtk] || 0),
+      sub: s.sub - (phys ? +state.whatDex || 0 : 0), rate: +state.critRate || 0, dmg: +state.critDmg || 0 });
+    const now = avgCastRaw(main), pct = before ? (now / before - 1) * 100 : 0;
+    lines.push(`${SKILLS[main].name} avg: ${before.toFixed(0)} → ${now.toFixed(0)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`);
   }
-  $('derived').textContent = text;
+  $('derived').textContent = lines.join('\n');
   renderGains(main);
-  const cls = CLASSES[state.cls];
   $('skillDerived').textContent = cls.skills.map(k => {
-    const r = rawRange(k);
+    const r = hitModel(k);
     if (!r) return `${SKILLS[k].name}: לא נלמד`;
-    return `${SKILLS[k].name} Lv${r.lv}: ATK ${r.atk}, Mastery ${r.mastery}, MP ${r.mp}\n  raw ${Math.round(r.min)}–${Math.round(r.max)}${SKILLS[k].hits > 1 ? ' per hit ×' + SKILLS[k].hits : ''}`;
+    const info = phys ? `Damage ${r.atk}%` : `ATK ${r.atk}, Mastery ${r.mastery}`;
+    return `${SKILLS[k].name} Lv${r.lv}: ${info}, MP ${r.mp}\n  raw ${Math.round(r.min)}–${Math.round(r.max)}${r.hits > 1 ? ' per hit ×' + r.hits : ''}`;
   }).join('\n');
-  $('formulaBox').textContent = FORMULAS.join('\n');
+  $('formulaBox').textContent = formulas().join('\n');
 }
 
 function renderGains(key) {
@@ -826,15 +1048,18 @@ function renderGains(key) {
   const g = statGains(key);
   const k = v => (v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'k';
   const about = `תוספת לנזק הממוצע של הטלת ${SKILLS[key].name}, לפני הגנת המפלצת ואלמנט. מחושב מהנוסחה, כולל קריטי.`;
-  const chip = (label, stat, note = '') => {
-    const list = SCROLLS[stat].map(([name, pts, price]) => ({ name, pts, price, per: price / pts })).sort((a, b) => a.per - b.per);
+  const chip = (label, stat, scrolls, note = '') => {
+    const gain = `+1 ${label} = <b>+${g[stat].toFixed(2)}</b> damage`;
+    if (!scrolls) return `<span title="${esc([about, '', 'אין לנו עדיין מחירי מגילות לסטט הזה.'].join('\n'))}">${gain}<small>no scroll prices yet</small></span>`;
+    const list = scrolls.map(([name, pts, price]) => ({ name, pts, price, per: price / pts })).sort((a, b) => a.per - b.per);
     const title = [about, ...(note ? [note] : []), '', `מגילות Lesser (100%), מחירים מ-${SCROLL_PRICE_DATE}:`,
       ...list.map(x => `${x.name}: +${x.pts} = ${k(x.price)}` + (x.pts > 1 ? ` (${k(x.per)} לנקודה)` : '')
         + (g[stat] > 0 ? ` · ${k(x.per / g[stat])} לכל +1 damage` : ''))].join('\n');
-    return `<span title="${esc(title)}">+1 ${label} = <b>+${g[stat].toFixed(2)}</b> damage<small>from ${k(list[0].per)} mesos</small></span>`;
+    return `<span title="${esc(title)}">${gain}<small>from ${k(list[0].per)} mesos</small></span>`;
   };
-  box.innerHTML = chip('INT', 'int', 'Magic עולה רק בכל INT שני, ולכן המספר הוא ממוצע לנקודה.')
-    + chip('M.ATT', 'matk') + chip('crit damage %', 'critDmg') + chip('crit rate %', 'critRate')
+  box.innerHTML = (isPhys() ? chip('LUK', 'main') + chip('W.ATT', 'atk') + chip('DEX / STR', 'sub')
+    : chip('INT', 'main', SCROLLS.int, 'Magic עולה רק בכל INT שני, ולכן המספר הוא ממוצע לנקודה.') + chip('M.ATT', 'atk', SCROLLS.matk))
+    + chip('crit damage %', 'dmg', SCROLLS.critDmg) + chip('crit rate %', 'rate', SCROLLS.critRate)
     + skillPointChip(key) + levelChip();
 }
 
@@ -844,23 +1069,30 @@ function skillPointChip(key) {
   const aoe = list.find(x => x.aoe && !x.maxed);
   const title = [`הנקודה הבאה בסקיל: כמה היא מוסיפה לנזק הממוצע של הסקיל החזק ביותר על מטרה אחת (${SKILLS[key].name}), לפני הגנת המפלצת ואלמנט.`, '',
     ...list.map(x => x.maxed ? `${x.name}: כבר במקסימום`
-      : `${x.name} ${x.lv} → ${x.lv + 1}: +${x.gain.toFixed(2)}` + (x.gain < x.own - 0.005 ? ` (לסקיל עצמו +${x.own.toFixed(2)})` : '') + (x.estimated ? ' · משוער' : ''))].join('\n');
+      : `${x.name} ${x.lv} → ${x.lv + 1}: +${x.gain.toFixed(2)}` + (x.gain < x.own - 0.005 ? ` (לסקיל עצמו +${x.own.toFixed(2)})` : ''))].join('\n');
   const text = best.gain > 0 ? `next skill point = <b>+${best.gain.toFixed(2)}</b> damage<small>${best.name} ${best.lv} → ${best.lv + 1}</small>`
     : aoe ? `next skill point = <b>+${aoe.own.toFixed(2)}</b> damage<small>${aoe.name} ${aoe.lv} → ${aoe.lv + 1}, per target</small>`
     : 'next skill point = <b>+0</b> damage<small>no single point helps</small>';
   return `<span title="${esc(title)}">${text}</span>`;
 }
 
-// A level by itself only shrinks the penalty against higher-level monsters.
+// A level by itself shrinks the penalty against higher-level monsters and adds a little Accuracy.
 function levelChip() {
-  const lv = playerLevel();
-  const gain = mobLv => (levelScale(mobLv, lv + 1) / levelScale(mobLv, lv) - 1) * 100;
-  const above = [...new Set(parseMobs(state.mobsCsv).mobs.filter(m => (state.showBosses || !m.boss) && m.lvl > lv).map(m => m.lvl))].sort((a, b) => a - b);
-  const max = Math.max(0, ...above.map(gain));
-  const title = ['עליית רמה לבדה, בלי לחלק נקודות INT וסקיל:', `מול מפלצות עד רמה ${lv}: לא מוסיפה נזק.`,
-    'מול מפלצות ברמה גבוהה יותר: מקטינה את העונש על פער הרמות.', '',
-    ...above.map(l => `רמה ${l}: +${gain(l).toFixed(1)}%`), '',
-    'ה-5 INT והנקודות לסקילים שמקבלים ברמה מופיעים בנפרד. השפעה על החטאות, אם יש, לא מחושבת.'].join('\n');
+  const s = stats(), next = { ...s, level: s.level + 1 };
+  const gain = m => { const now = levelScale(m.lvl, s.level) * hitChance(m, s); return now ? (levelScale(m.lvl, next.level) * hitChance(m, next) / now - 1) * 100 : 0; };
+  const byLevel = new Map();
+  for (const m of parseMobs(state.mobsCsv).mobs) {
+    const g = gain(m);
+    // Monsters that are mostly missed would only blow the figure up.
+    if ((m.boss && !state.showBosses) || g < 0.05 || hitChance(m, s) < 0.5) continue;
+    const [lo, hi] = byLevel.get(m.lvl) || [g, g];
+    byLevel.set(m.lvl, [Math.min(lo, g), Math.max(hi, g)]);
+  }
+  const max = Math.max(0, ...[...byLevel.values()].map(x => x[1]));
+  const title = [`עליית רמה לבדה, בלי לחלק נקודות ${kind().mainName} וסקיל:`, 'מקטינה את העונש על פער הרמות מול מפלצות מעליך ומוסיפה מעט Accuracy.',
+    'מול כל השאר היא לא מוסיפה נזק. מפלצות עם סיכוי פגיעה מתחת ל-50% לא נספרות.', '',
+    ...[...byLevel].sort((a, b) => a[0] - b[0]).map(([l, [lo, hi]]) => `רמה ${l}: +${lo.toFixed(1)}%` + (hi - lo >= 0.05 ? ` עד +${hi.toFixed(1)}%` : '')), '',
+    `ה-5 ${kind().mainName} והנקודות לסקילים שמקבלים ברמה מופיעים בנפרד.`].join('\n');
   return `<span title="${esc(title)}">+1 level alone = <b>+0${max ? '–' + max.toFixed(1) : ''}%</b> damage<small>only vs higher-level mobs</small></span>`;
 }
 
@@ -868,9 +1100,11 @@ function levelChip() {
 function buildInputs() {
   $('cls').innerHTML = Object.entries(CLASSES).map(([k, c]) => `<option value="${k}">${c.name}</option>`).join('');
   const cls = CLASSES[state.cls] || CLASSES.il_wizard;
-  $('skillInputs').innerHTML = cls.skills.map(k => `
-    <div class="row"><label for="sk_${k}">${SKILLS[k].name}<span class="hint">מקס' ${SKILLS[k].table.length}${SKILLS[k].estimated ? ' · חלק מהערכים משוערים' : ''}</span></label>
-    <input type="number" id="sk_${k}" min="0" max="${SKILLS[k].table.length}" data-skill="${k}"></div>`).join('');
+  const row = (k, sk, hint) => `
+    <div class="row"><label for="sk_${k}">${sk.name}<span class="hint">מקס' ${sk.table.length}${hint}</span></label>
+    <input type="number" id="sk_${k}" min="0" max="${sk.table.length}" data-skill="${k}"></div>`;
+  $('skillInputs').innerHTML = cls.skills.map(k => row(k, SKILLS[k], '')).join('')
+    + cls.passives.map(k => row(k, PASSIVES[k], ' · פסיבי' + (PASSIVES[k].gives.includes('rate') ? ', הקריטי כבר כלול בחלון' : ''))).join('');
   addSteppers();
 }
 
@@ -896,7 +1130,7 @@ function addSteppers() {
   });
 }
 
-const FIELDS = ['level', 'int', 'matk', 'buffMatk', 'critRate', 'critDmg', 'whatLevels', 'whatInt', 'whatMatk', 'whatCritRate', 'whatCritDmg', 'sims', 'aoeTargets'];
+const FIELDS = [...PLAYER_KEYS.filter(k => !['buffOn', 'potion', 'skillLv'].includes(k)), 'sims', 'aoeTargets'];
 
 function fillInputs() {
   $('cls').value = state.cls;
@@ -923,13 +1157,30 @@ function wire() {
     scheduleRun();
   }));
   $('showBosses').addEventListener('change', e => { state.showBosses = e.target.checked; saveState(); renderDerived(); render(); });
-  $('cls').addEventListener('change', e => { storeProfile(); loadProfile(e.target.value); buildInputs(); fillInputs(); wireSkills(); scheduleRun(); });
+  $('cls').addEventListener('change', e => { closeSheet(); storeProfile(); loadProfile(e.target.value); buildInputs(); fillInputs(); wireSkills(); scheduleRun(); });
   $('mobsCsv').addEventListener('input', e => { state.mobsCsv = e.target.value; scheduleRun(); });
   // Computed on first hover: it takes a few dozen simulations per monster.
   $('results').querySelector('tbody').addEventListener('mouseover', e => {
     const tr = e.target.closest('tr[data-mob]');
-    if (tr && !tr.title) tr.title = oneCastFewerText(results[tr.dataset.mob]);
+    if (tr && !tr.title && matchMedia('(hover: hover)').matches) tr.title = oneCastFewerText(results[tr.dataset.mob]);
   });
+  $('results').querySelector('tbody').addEventListener('click', e => {
+    const r = results[e.target.closest('tr[data-mob]')?.dataset.mob];
+    if (r) { if (r.name === openMob) closeSheet(); else showMob(r); }
+  });
+  $('gains').addEventListener('click', e => {
+    const chip = e.target.closest('span[title]');
+    if (chip) { closeSheet(); showSheet(`<p>${esc(chip.title)}</p>`); }
+  });
+  $('sheetClose').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  $('noteClose').addEventListener('click', () => { state.noteClosed = true; $('exampleNote').hidden = true; saveState(); });
+  // Phones: one button between the form and the table.
+  const results_ = document.querySelector('section.results'), jump = $('jump');
+  const atTable = () => results_.getBoundingClientRect().top < innerHeight * 0.6;
+  const label = () => jump.textContent = atTable() ? 'לנתונים שלי ↑' : 'לטבלה ↓';
+  addEventListener('scroll', label, { passive: true });
+  jump.addEventListener('click', () => (atTable() ? document.querySelector('aside') : results_).scrollIntoView({ behavior: 'smooth' }));
   ['minLv', 'maxLv'].forEach(f => {
     $(f).addEventListener('input', e => { setLevelFilter(f, e.target.value); saveState(); render(); });
     $(f).addEventListener('blur', () => setTimeout(render));
@@ -961,44 +1212,48 @@ function wireSkills() {
 
 // ---------- Export ----------
 function exportData() {
-  const cls = CLASSES[state.cls];
+  const cls = CLASSES[state.cls], K = kind(), phys = isPhys(), s = stats(), main = mainSkill();
+  const potion = potionAmount() ? { name: POTIONS[state.potion].name, amount: potionAmount() } : null;
   const data = {
     exportedAt: new Date().toISOString(),
-    source: 'MapleStory Classic World mage EXP-per-cast calculator. Formulas and data based on NiaDB (meowdb.com).',
+    source: 'MapleStory Classic World EXP-per-cast calculator. Monster and skill data from OSMS Data Explorer (https://osmsdataexplorer.com), CC BY 4.0. Formulas based on NiaDB (meowdb.com) and ms-classic.com.',
     player: {
-      class: cls.name, level: state.level, totalINT: state.int, equipMATK: state.matk,
-      meditation: { active: state.buffOn, matk: state.buffMatk },
-      potion: POTIONS[state.potion] || null,
-      whatIf: { levelsAhead: state.whatLevels, extraINTFromLevels: 5 * levelsAhead(), extraINT: state.whatInt, extraMATK: state.whatMatk, extraCritRatePct: state.whatCritRate, extraCritDamagePct: state.whatCritDmg },
-      magicTotal: magicTotal(), critRatePct: state.critRate, critDamageBonusPct: state.critDmg,
+      class: cls.name, level: state.level,
+      ...(phys ? { totalLUK: state.luk, totalDEX: state.dex, totalSTR: state.str, weaponAttack: state.watk, attackPower: s.ap }
+        : { totalINT: state.int, equipMATK: state.matk, meditation: { active: state.buffOn, matk: state.buffMatk }, magicTotal: magicTotal() }),
+      potion, accuracy: state.acc || null,
+      whatIf: { levelsAhead: state.whatLevels, [`extra${K.mainName}FromLevels`]: 5 * levelsAhead(), [`extra${K.mainName}`]: state[K.whatMain],
+        ...(phys ? { extraDEX: state.whatDex, extraWeaponAttack: state.whatWatk } : { extraMATK: state.whatMatk }),
+        extraCritRatePct: state.whatCritRate, extraCritDamagePct: state.whatCritDmg },
+      critRatePct: state.critRate, critDamageBonusPct: state.critDmg,
       skills: Object.fromEntries(cls.skills.map(k => {
-        const r = rawRange(k);
-        return [SKILLS[k].name, r ? { level: r.lv, basicAttack: r.atk, mastery: r.mastery, mp: r.mp,
-          hitsPerCast: SKILLS[k].hits, rawMin: Math.round(r.min), rawMax: Math.round(r.max) } : { level: 0 }];
-      })),
+        const r = hitModel(k);
+        return [SKILLS[k].name, r ? { level: r.lv, [phys ? 'damagePct' : 'basicAttack']: r.atk, ...(phys ? {} : { mastery: r.mastery }), mp: r.mp,
+          hitsPerCast: r.hits, rawMin: Math.round(r.min), rawMax: Math.round(r.max) } : { level: 0 }];
+      }).concat(cls.passives.map(k => [PASSIVES[k].name, { level: state.skillLv[k] | 0, ...passiveRow(k) }]))),
     },
-    damageGainPerPoint: mainSkill() ? { skill: SKILLS[mainSkill()].name, ...statGains(mainSkill()) } : null,
-    simulation: { killsPerMonster: state.sims, thunderBoltTargets: state.aoeTargets },
-    formulas: FORMULAS,
+    damageGainPerPoint: main ? (g => ({ skill: SKILLS[main].name, [K.mainName]: g.main, [K.atkName]: g.atk, ...(phys ? { 'DEX or STR': g.sub } : {}), critRate: g.rate, critDamage: g.dmg }))(statGains(main)) : null,
+    simulation: { killsPerMonster: state.sims, ...(cls.skills.some(k => SKILLS[k].aoe) ? { thunderBoltTargets: state.aoeTargets } : {}) },
+    formulas: formulas(),
     results: results.map(r => ({
-      monster: r.name, level: r.lvl, hp: r.hp, mdef: r.mdef, exp: r.exp, attributes: r.attrs, boss: r.boss,
+      monster: r.name, level: r.lvl, hp: r.hp, mdef: r.mdef, wdef: r.wdef, evasion: r.eva, exp: r.exp, attributes: r.attrs, boss: r.boss,
       bestSkill: r.tied ? 'Either: ' + r.tied.map(k => SKILLS[k].name).join(' / ') : r.bestSkill ? SKILLS[r.bestSkill].name : null,
-      avgDamagePerCast: Math.round(r.avgCast), castsToKill: +r.casts.toFixed(2), expPerCast: +r.expPerCast.toFixed(2),
+      hitChancePct: +(r.hit * 100).toFixed(1), avgDamagePerCast: Math.round(r.avgCast), castsToKill: +r.casts.toFixed(2), expPerCast: +r.expPerCast.toFixed(2),
       allSkills: r.options.map(o => ({ skill: SKILLS[o.key].name, castsToKill: +o.casts.toFixed(2), expPerCast: +o.expPerCast.toFixed(2) })),
     })).sort((a, b) => b.expPerCast - a.expPerCast),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `maple-mage-calc-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `maple-exp-calc-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------- Init ----------
 $('potions').innerHTML = Object.entries(POTIONS).map(([k, p]) => `
-  <div class="potion"><input type="checkbox" id="pot_${k}" data-potion="${k}">
-  <label for="pot_${k}" title="${p.minutes} דקות">${p.name}</label><span class="amt">+${p.matk}</span></div>`).join('');
+  <div class="potion for-${p.kind}"><input type="checkbox" id="pot_${k}" data-potion="${k}">
+  <label for="pot_${k}" title="${p.minutes} דקות">${p.name}</label><span class="amt">+${p.amount}</span></div>`).join('');
 buildInputs();
 fillInputs();
 wire();
