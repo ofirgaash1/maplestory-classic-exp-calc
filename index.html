@@ -409,6 +409,9 @@ const weapon = () => WEAPONS[state.weapon] || WEAPONS[CLASSES[state.cls].weapons
 const fitsWeapon = x => !x.weapon || x.weapon === weapon()?.type;
 const passives = () => CLASSES[state.cls].passives.filter(k => fitsWeapon(PASSIVES[k]));
 const finalKey = () => (CLASSES[state.cls].finals || []).find(k => fitsWeapon(SKILLS[k])) || null;
+// Everything else is a second-job skill, which takes level 30: never suggest a point in it before that.
+const FIRST_JOB = ['energy_bolt', 'magic_claw', 'power_strike', 'slash_blast', 'precise_strikes', 'arrow_blow', 'double_shot', 'critical_shot', 'lucky_seven', 'double_stab'];
+const canLearn = k => playerLevel() >= 30 || FIRST_JOB.includes(k);
 // Most monsters one use of the skill can hit.
 const reach = sk => sk.aoe || sk.arrows || 1;
 
@@ -882,12 +885,12 @@ function ownMeditation() { return CLASSES[state.cls].ownMeditation && state.buff
 // Skills that raise damage without attacking: at(n) = the stats that change when the skill is at level n.
 function boosts() {
   const s = stats();
-  const out = passives().map(k => {
+  const out = passives().filter(canLearn).map(k => {
     const now = passiveRow(k);
     return { name: PASSIVES[k].name, lv: state.skillLv[k] | 0, max: PASSIVES[k].table.length,
       at: n => Object.fromEntries(Object.entries(passiveRow(k, n)).map(([g, v]) => [g, s[g] + v - now[g]])) };
   });
-  if (ownMeditation()) out.push({ name: 'Meditation', lv: meditationLevel(+state.buffMatk || 0), max: MEDITATION_MAX,
+  if (ownMeditation() && canLearn('meditation')) out.push({ name: 'Meditation', lv: meditationLevel(+state.buffMatk || 0), max: MEDITATION_MAX,
     at: n => ({ atk: s.atk + meditationMatk(n) - (+state.buffMatk || 0) }) });
   return out;
 }
@@ -904,7 +907,7 @@ function bestAvg(o = {}, lvs = {}) {
 // What one more skill point is worth: gain in the skill's own damage, and in the best single-target damage.
 function skillPointGains() {
   const smooth = { smooth: true }, now = bestAvg(smooth), fk = finalKey();
-  const out = [...CLASSES[state.cls].skills, ...(fk ? [fk] : [])].map(k => {
+  const out = [...CLASSES[state.cls].skills, ...(fk ? [fk] : [])].filter(canLearn).map(k => {
     const lv = state.skillLv[k] | 0, name = SKILLS[k].name, aoe = k !== fk && SKILLS[k].aoe;
     if (lv >= SKILLS[k].table.length) return { name, lv, maxed: true, gain: 0 };
     return { name, lv, own: avgCastRaw(k, smooth, lv + 1) - avgCastRaw(k, smooth), aoe, gain: aoe ? 0 : Math.max(0, bestAvg(smooth, { [k]: lv + 1 }) - now) };
@@ -982,12 +985,12 @@ function oneCastFewer(mob) {
   res.levels = smallest(100, n => ok({ level: s.level + n, main: s.main + 5 * n }));
   res.levelOnly = smallest(Math.max(0, mob.lvl - s.level), n => ok({ level: s.level + n }));
   // With several monsters per cast, another skill's casts are not comparable.
-  const keys = best.targets > 1 ? [best.key] : CLASSES[state.cls].skills;
+  const keys = best.targets > 1 ? [best.key] : CLASSES[state.cls].skills.filter(canLearn);
   res.points = keys.map(k => {
     const lv = state.skillLv[k] | 0, o = { ...best, key: k };
     return { name: SKILLS[k].name, n: smallest(SKILLS[k].table.length - lv, n => ok({}, o, lv + n)) };
   }).concat(boosts().map(b => ({ name: b.name, n: smallest(b.max - b.lv, n => ok(b.at(b.lv + n))) })));
-  if (fk) {
+  if (fk && canLearn(fk)) {
     const lv = state.skillLv[fk] | 0, o = { ...best, fa: true };
     res.points.push({ name: SKILLS[fk].name, n: smallest(SKILLS[fk].table.length - lv, n => ok({}, o, undefined, lv + n)) });
   }
