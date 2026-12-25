@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MapleStory Classic – מחשבון EXP למכה</title>
-<meta name="description" content="על איזו מפלצת כל מכה שלך שווה הכי הרבה EXP? מחשבון חינמי ל-MapleStory Classic World: Fighter, Page, Spearman, Hunter, Crossbowman, Assassin, Bandit, Ice/Lightning, Cleric.">
+<meta name="description" content="על איזו מפלצת כל מכה שלך שווה הכי הרבה EXP? מחשבון חינמי ל-MapleStory Classic World: Fighter, Page, Spearman, Hunter, Crossbowman, Assassin, Bandit, Ice/Lightning, Fire/Poison, Cleric.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="מחשבון EXP למכה – MapleStory Classic World">
-<meta property="og:description" content="מכניסים סטטים ורמות סקילים, ומקבלים את כל המפלצות מדורגות לפי EXP לכל מכה. Fighter, Page, Spearman, Hunter, Crossbowman, Assassin, Bandit, Ice/Lightning, Cleric.">
+<meta property="og:description" content="מכניסים סטטים ורמות סקילים, ומקבלים את כל המפלצות מדורגות לפי EXP לכל מכה. Fighter, Page, Spearman, Hunter, Crossbowman, Assassin, Bandit, Ice/Lightning, Fire/Poison, Cleric.">
 <meta property="og:url" content="https://ofirgaash1.github.io/maplestory-classic-exp-calc/">
 <meta property="og:image" content="https://ofirgaash1.github.io/maplestory-classic-exp-calc/og.png">
 <style>
@@ -74,6 +74,7 @@
     background: #2a2f3b; }
   .skill.cold_beam { color: var(--ice); } .skill.thunder_bolt { color: var(--bolt); }
   .skill.magic_claw { color: #c9a6ff; } .skill.energy_bolt { color: #9fd6ff; }
+  .skill.fire_arrow { color: #ff9a6b; } .skill.poison_breath { color: #b6e07a; }
   .skill.holy_arrow { color: #fff1a8; } .skill.either { color: var(--text); }
   .skill.lucky_seven { color: #ffd35c; } .skill.drain { color: #ff9aa8; }
   .skill.double_stab { color: #9fd6ff; } .skill.savage_blow { color: #ffb27f; }
@@ -82,6 +83,7 @@
   .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 8px; margin-right: 3px; background: #2a2f3b; color: var(--muted); }
   .tag.weak { color: var(--good); } .tag.strong { color: var(--bad); } .tag.immune { color: var(--bad); text-decoration: line-through; }
   .tag.boss { color: var(--accent); }
+  td.elems { white-space: normal; } td.elems .tag { white-space: nowrap; }
   .alt { color: var(--muted); font-size: 12px; }
   .bar { height: 4px; background: var(--accent); border-radius: 2px; margin-top: 3px; opacity: .7; }
   .gains { display: flex; gap: 6px; flex-wrap: wrap; direction: ltr; cursor: help; }
@@ -92,6 +94,9 @@
   .potion { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
   .potion label { flex: 1; }
   .potion .amt { width: 98px; text-align: center; color: var(--muted); direction: ltr; }
+  .fill { margin: 8px 0 10px; }
+  .fill #fillBtn { width: 100%; border-color: var(--accent); }
+  .fill .small, .fill .status { margin-top: 6px; }
   .whatif { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
   .whatif .title { color: var(--accent2); font-weight: 600; }
   td.mob { padding-top: 3px; padding-bottom: 3px; }
@@ -101,7 +106,7 @@
   footer { color: var(--muted); font-size: 12px; padding: 4px 20px 20px; }
   footer a { color: var(--accent2); }
   .status { color: var(--muted); font-size: 12px; }
-  body[data-kind="phys"] .for-magic, body[data-kind="magic"] .for-phys, body:not([data-aoe]) .for-aoe { display: none; }
+  body:not([data-dot]) .for-dot, body[data-kind="phys"] .for-magic, body[data-kind="magic"] .for-phys, body:not([data-aoe]) .for-aoe { display: none; }
   .miss { font-size: 11px; line-height: 1.1; color: var(--bad); }
   tbody tr { cursor: pointer; }
   tbody tr.open td { background: #2a2f3b; }
@@ -145,7 +150,7 @@
 
 <main>
 <aside>
-  <div class="note" id="exampleNote" hidden><button type="button" id="noteClose" aria-label="סגירה">✕</button>המספרים כאן הם של דמות לדוגמה. הכניסו את שלכם מחלון Character Stat במשחק (לחצו שם על DETAIL) ואת רמות הסקילים. הם נשמרים רק בדפדפן שלכם.</div>
+  <div class="note" id="exampleNote" hidden><button type="button" id="noteClose" aria-label="סגירה">✕</button>המספרים כאן הם של דמות לדוגמה. בחרו מקצוע ורמה, לחצו על המילוי האוטומטי, ואז תקנו לפי חלון Character Stat במשחק (לחצו שם על DETAIL) ורמות הסקילים שלכם. הכול נשמר רק בדפדפן שלכם.</div>
   <fieldset>
     <legend>דמות</legend>
     <div class="row" style="grid-template-columns: 1fr 190px"><label for="cls">מקצוע</label>
@@ -154,6 +159,8 @@
       <select id="weapon"></select></div>
     <div class="status" id="firstJob"></div>
     <div class="row"><label for="level">רמה</label><input type="number" id="level" min="1" max="200"></div>
+    <div class="fill"><button type="button" id="fillBtn"></button><button type="button" class="small" id="unfillBtn" title="מחליף בין הדמות שמולאה לבין הנתונים שהיו לפני המילוי">חזרה לנתונים הקודמים</button>
+      <div class="status" id="fillNote"></div></div>
     <div class="row for-magic"><label for="int">INT כולל<span class="hint">כולל ציוד</span></label><input type="number" id="int" min="0"></div>
     <div class="row for-magic"><label for="matk">Magic Attack משרביט+כפפה</label><input type="number" id="matk" min="0"></div>
     <div class="row for-magic"><label for="buffOn"><input type="checkbox" id="buffOn"> Meditation</label><input type="number" id="buffMatk" min="0"></div>
@@ -195,6 +202,8 @@
     <legend>הגדרות סימולציה</legend>
     <div class="row"><label for="sims">הריגות מדומות למפלצת</label><input type="number" id="sims" min="100" max="50000" step="100"></div>
     <div class="row for-aoe"><label for="aoeTargets">כמה מפלצות בטווח ביחד<span class="hint" id="aoeHint"></span></label><input type="number" id="aoeTargets" min="1" max="6"></div>
+    <div class="row for-dot" style="grid-template-columns: 1fr 118px"><label for="dotMode">המספר בתיאור של burn ו-poison<span class="hint" id="dotHint"></span></label>
+      <select id="dotMode"><option value="total">סך הכול</option><option value="tick">לכל שנייה</option></select></div>
     <div class="row"><label for="showBosses">להציג בוסים</label><input type="checkbox" id="showBosses" style="justify-self:start"></div>
   </fieldset>
 
@@ -269,6 +278,11 @@ const SKILLS = {
     table: [[11,120,1],[11,122,1],[12,124,1],[12,126,1],[12,128,1],[13,130,2],[13,132,2],[13,134,2],[14,136,3],[14,138,3],[14,140,3],[15,142,4],[15,144,4],[15,146,4],[16,148,5],[16,150,5],[16,152,5],[17,154,6],[17,156,6],[17,158,6],[18,160,7],[18,162,7],[18,164,7],[19,166,8],[19,168,8],[19,170,8],[20,172,9],[20,174,9],[20,176,9],[22,180,10]] },
   thunder_bolt: { name: 'Thunder Bolt', element: 'lightning', hits: 1, aoe: 6,
     table: [[20,50,1],[20,51,1],[22,52,1],[22,53,1],[22,54,1],[24,55,2],[24,56,2],[24,57,2],[26,58,3],[26,59,3],[26,60,3],[28,61,4],[28,62,4],[28,63,4],[30,64,5],[30,65,5],[30,66,5],[32,67,6],[32,68,6],[32,69,6],[34,70,7],[34,71,7],[34,72,7],[36,73,8],[36,74,8],[36,75,8],[38,76,9],[38,77,9],[38,78,9],[40,80,10]] },
+  // Burn and poison add two columns: [..., basicAttack of the damage over time, chance %]. One tick a second.
+  fire_arrow: { name: 'Fire Arrow', element: 'fire', hits: 1, dot: { name: 'burn', ticks: 3 },
+    table: [[14,120,1,20],[14,122,1,21],[14,124,1,22],[15,126,1,23],[15,128,1,24],[15,130,2,25],[16,132,2,26],[16,134,2,27],[16,136,3,28],[17,138,3,29],[17,140,3,30],[18,142,4,31],[18,144,4,32],[19,146,4,33],[19,148,5,34],[20,150,5,35],[20,152,5,36],[21,154,6,37],[21,156,6,38],[22,158,6,39],[22,160,7,40],[23,162,7,41],[23,164,7,42],[24,166,8,43],[24,168,8,44],[25,170,8,45],[25,172,9,46],[26,174,9,47],[26,176,9,48],[28,180,10,50]] },
+  poison_breath: { name: 'Poison Breath', element: 'poison', hits: 1, aoe: 6, dot: { name: 'poison', ticks: 5 },
+    table: [[20,60,1,10,45],[20,61,1,11,46],[22,62,1,12,47],[22,63,1,13,48],[22,64,1,14,49],[24,65,2,15,50],[24,66,2,16,51],[24,67,2,17,52],[26,68,3,18,53],[26,69,3,19,54],[26,70,3,20,55],[28,71,4,21,56],[28,72,4,22,57],[28,73,4,23,58],[30,74,5,24,59],[30,75,5,25,60],[30,76,5,26,61],[32,77,6,27,62],[32,78,6,28,63],[32,79,6,29,64],[34,80,7,30,65],[34,81,7,31,66],[34,82,7,32,67],[36,83,8,33,68],[36,84,8,34,69],[36,85,8,35,70],[38,86,9,36,71],[38,87,9,37,72],[38,88,9,38,73],[40,90,10,40,75]] },
   holy_arrow: { name: 'Holy Arrow', element: 'holy', hits: 1,
     table: [[14,110,1],[14,112,1],[14,114,1],[15,116,1],[15,118,2],[15,120,2],[16,122,2],[16,124,2],[16,126,3],[17,128,3],[17,130,3],[18,132,4],[18,134,4],[19,136,4],[19,138,5],[20,140,5],[20,142,5],[21,144,6],[21,146,6],[22,148,6],[22,150,7],[23,152,7],[23,154,7],[24,156,8],[24,158,8],[25,160,8],[25,162,9],[26,164,9],[26,166,9],[28,170,10]] },
   // Weapon skills, per level: [mp, damage %, hits]. The weapon multiplier comes from WEAPONS, unless mult fixes it;
@@ -365,17 +379,17 @@ const SWING_SHARE = 0.6;   // melee attacks swing 60% of the time and stab 40%
 const FINAL_RATE = 0.25, FINAL_SHARE = FINAL_RATE / (1 + FINAL_RATE);
 
 // What differs between the job groups: main and secondary stats, attack and defense used, what raises Accuracy.
-const physAcc = div => ({ dex: 1.2 / div, luk: 0.6 / div, level: 2 / div });
+const physAcc = (div, base) => ({ dex: 1.2 / div, luk: 0.6 / div, level: 2 / div, base });
 const PHYS = { phys: true, atk: 'watk', whatAtk: 'whatWatk', atkName: 'Weapon Attack', def: 'wdef', defName: 'W.DEF' };
 const KINDS = {
-  warrior: { ...PHYS, group: 'Warrior', main: 'str', sub: ['dex'], what: ['str', 'dex'], subName: 'DEX', acc: physAcc(2.5),
+  warrior: { ...PHYS, group: 'Warrior', main: 'str', sub: ['dex'], what: ['str', 'dex'], subName: 'DEX', acc: physAcc(2.5, 10),
     firstJob: 'עדיין Warrior? בחרו Fighter, Page או Spearman לפי הנשק, והשאירו סקילים שעוד אין לכם על 0.' },
   magic: { phys: false, group: 'Magician', main: 'int', sub: [], what: ['int'], atk: 'matk', whatAtk: 'whatMatk', atkName: 'Magic Attack',
-    def: 'mdef', defName: 'M.DEF', acc: { int: 1.2 / 5.1, level: 2 / 5.1 },
-    firstJob: 'עדיין Magician? בחרו אחד מהשניים והשאירו סקילים שעוד אין לכם על 0.' },
-  archer: { ...PHYS, group: 'Archer', main: 'dex', sub: ['str'], what: ['dex', 'str'], subName: 'STR', acc: physAcc(4.8),
+    def: 'mdef', defName: 'M.DEF', acc: { int: 1.2 / 5.1, luk: 0.6 / 5.1, level: 2 / 5.1, base: 20 },
+    firstJob: 'עדיין Magician? בחרו אחד מהשלושה והשאירו סקילים שעוד אין לכם על 0.' },
+  archer: { ...PHYS, group: 'Archer', main: 'dex', sub: ['str'], what: ['dex', 'str'], subName: 'STR', acc: physAcc(4.8, 20),
     firstJob: 'עדיין Archer? בחרו לפי הנשק (קשת = Hunter, רובה קשת = Crossbowman), והשאירו סקילים שעוד אין לכם על 0.' },
-  thief: { ...PHYS, group: 'Thief', main: 'luk', sub: ['dex', 'str'], what: ['luk', 'dex'], subName: 'DEX / STR', acc: physAcc(4),
+  thief: { ...PHYS, group: 'Thief', main: 'luk', sub: ['dex', 'str'], what: ['luk', 'dex'], subName: 'DEX / STR', acc: physAcc(4, 15),
     firstJob: 'עדיין Rogue? בחרו לפי הנשק (קלו = Assassin, פגיון = Bandit), והשאירו סקילים שעוד אין לכם על 0.' },
 };
 const STAT_NAMES = { str: 'STR', dex: 'DEX', luk: 'LUK', int: 'INT' };
@@ -390,6 +404,8 @@ const CLASSES = {
     finals: ['spearman_fa_spear', 'spearman_fa_polearm'], passives: ['spear_mastery', 'polearm_mastery', 'precise_strikes'] },
   il_wizard: { name: 'Wizard (Ice/Lightning)', kind: 'magic', ownMeditation: true,
     skills: ['energy_bolt', 'magic_claw', 'cold_beam', 'thunder_bolt'], passives: [] },
+  fp_wizard: { name: 'Wizard (Fire/Poison)', kind: 'magic', ownMeditation: true,
+    skills: ['energy_bolt', 'magic_claw', 'fire_arrow', 'poison_breath'], passives: [] },
   cleric: { name: 'Cleric', kind: 'magic',
     skills: ['energy_bolt', 'magic_claw', 'holy_arrow'], passives: [] },
   hunter: { name: 'Hunter', kind: 'archer', weapons: ['bow'], ammo: 'חצים', skills: ['arrow_blow', 'double_shot', 'arrow_bomb'],
@@ -519,33 +535,91 @@ const BLANK = { level: 1, weapon: '', int: 4, matk: 0, buffOn: false, buffMatk: 
   critRate: 5, critDmg: 20, potion: '', whatLevels: 0, whatInt: 0, whatMatk: 0, whatStr: 0, whatLuk: 0, whatDex: 0, whatWatk: 0,
   whatCritRate: 0, whatCritDmg: 0, skillLv: {} };
 const PLAYER_KEYS = Object.keys(BLANK);
+
+// ---------- Typical characters: automatic fill by class and level ----------
+// Shop weapons (OSMS): [level, attack, the secondary stat it needs: DEX for warriors and thieves, STR for archers, LUK for magicians].
+const GEAR = {
+  sword1: [[10,27,0],[15,32,10],[20,37,15],[25,42,20],[30,47,30],[35,55,30],[40,60,35],[45,62,40],[50,70,45],[60,77,55],[70,87,65]],
+  sword2: [[10,30,0],[15,35,0],[20,40,20],[25,45,25],[30,53,30],[35,55,35],[40,60,40],[45,68,45],[50,73,50],[60,83,60],[70,93,70]],
+  axe1: [[10,27,0],[15,32,10],[25,45,20],[30,47,25],[35,55,30],[40,57,35],[45,65,40],[50,70,45],[60,77,55],[70,87,65]],
+  axe2: [[10,30,0],[20,38,20],[25,45,25],[30,50,30],[35,55,35],[40,60,40],[45,65,45],[50,73,50],[60,80,60],[70,93,70]],
+  blunt1: [[10,29,0],[15,34,0],[20,39,0],[25,41,0],[30,49,25],[35,54,30],[40,59,35],[45,64,40],[50,69,45],[60,77,55],[70,87,65]],
+  blunt2: [[10,32,0],[15,40,15],[20,42,20],[25,50,0],[30,52,30],[35,60,35],[40,65,40],[45,67,45],[50,75,50],[60,85,60],[70,95,70]],
+  spear: [[10,32,0],[15,37,0],[20,39,0],[30,52,30],[35,57,35],[40,59,40],[45,67,45],[50,69,50],[60,82,60],[70,95,70]],
+  polearm: [[10,35,0],[15,40,15],[20,42,20],[25,50,0],[30,55,30],[35,60,35],[40,65,40],[45,70,45],[50,75,50],[60,85,60],[70,95,70]],
+  bow: [[10,30,0],[15,35,15],[20,42,20],[25,44,25],[30,50,30],[35,52,35],[40,60,40],[45,65,45],[50,70,50],[60,80,60],[70,88,70]],
+  crossbow: [[10,32,0],[15,37,0],[20,39,10],[25,47,15],[30,52,20],[40,59,30],[45,67,35],[50,72,40],[60,82,50],[70,92,60]],
+  claw: [[10,10,0],[15,13,15],[20,17,20],[25,19,25],[30,22,30],[35,25,35],[40,28,40],[50,34,50],[60,40,60],[70,46,70]],
+  dagger: [[10,28,0],[15,30,10],[20,38,15],[25,40,20],[30,48,25],[35,53,30],[40,58,35],[50,68,45],[60,78,55],[70,88,65]],
+  wand: [[10,27,0],[15,34,0],[20,41,10],[25,48,15],[30,55,20],[35,62,25],[40,69,30],[50,83,40],[60,97,55],[70,111,65]],
+};
+const AMMO = { bow: [[10, 1]], crossbow: [[10, 1]], claw: [[10, 15], [20, 17], [30, 21], [40, 23], [50, 25]] };
+// Skill points in the order the guides spend them: [skill, up to level]. '' = that many points in skills that add no damage,
+// mastery and final = the ones that fit the weapon. The first job gets 1 point at level 10 and 3 a level, the second again from 30.
+const SKILL_ORDER = {
+  warrior: [['power_strike', 3], ['slash_blast', 1], ['power_strike', 4], ['slash_blast', 4], ['precise_strikes', 5], ['power_strike', 20], ['slash_blast', 19], ['precise_strikes', 15]],
+  magic: [['energy_bolt', 1], ['magic_claw', 20]],
+  archer: [['arrow_blow', 6], ['', 1], ['arrow_blow', 13], ['', 2], ['arrow_blow', 20], ['critical_shot', 15]],
+  fighter: [['', 1], ['rage', 1], ['mastery', 5], ['', 1], ['final', 1], ['mastery', 20], ['final', 2], ['rage', 30], ['final', 30]],
+  page: [['', 1], ['mastery', 5], ['', 2], ['mastery', 20], ['final', 30]],
+  spearman: [['', 1], ['mastery', 5], ['', 1], ['mastery', 6], ['final', 2], ['mastery', 20], ['final', 30]],
+  il_wizard: [['', 1], ['cold_beam', 30], ['', 3], ['meditation', 20], ['thunder_bolt', 30]],
+  fp_wizard: [['', 1], ['fire_arrow', 30], ['', 3], ['meditation', 20], ['poison_breath', 30]],
+  cleric: [['', 3], ['holy_arrow', 30]],
+  hunter: [['arrow_bomb', 1], ['mastery', 5], ['', 6], ['mastery', 20], ['final', 1], ['arrow_bomb', 30], ['final', 30]],
+  crossbowman: [['iron_arrow', 1], ['mastery', 5], ['', 3], ['final', 1], ['', 3], ['mastery', 20], ['iron_arrow', 30], ['', 35], ['final', 30]],
+  assassin: [['', 1], ['claw_mastery', 5], ['', 1], ['claw_mastery', 20], ['critical_throw', 30], ['', 58], ['drain', 30]],
+  bandit: [['dagger_mastery', 20], ['', 1], ['savage_blow', 30]],
+};
+const THIEF_ORDER = { assassin: [['lucky_seven', 20], ['nimble_body', 15]], bandit: [['double_stab', 20], ['nimble_body', 15]] };
+const TYPICAL_MIN = 10;
+
+function spend(order, points, lv) {
+  for (const [k, to] of order) {
+    const n = Math.min(points, k ? Math.max(0, to - (lv[k] || 0)) : to);
+    if (k) lv[k] = (lv[k] || 0) + n;
+    points -= n;
+  }
+}
+
+// A character with modest gear: all AP in the main stat except what the weapon asks for, a shop weapon with Lesser scrolls
+// from level 30, about one main stat from gear per 3 levels, and no other buffs.
+function typical(cls, level, weaponKey = '') {
+  const c = CLASSES[cls], K = KINDS[c.kind], L = Math.max(TYPICAL_MIN, Math.min(200, level | 0));
+  const w = c.weapons ? (c.weapons.includes(weaponKey) ? weaponKey : c.weapons[0]) : '', type = WEAPONS[w]?.type;
+  const at = rows => rows.reduce((a, r) => r[0] <= L ? r : a);
+  const [, attack, need] = at(GEAR[w || 'wand']), second = K.phys ? K.sub[0] : 'luk', sub = Math.max(5, need);
+  const p = { ...BLANK, level: L, weapon: w, [second]: sub, [K.main]: 12 + 5 * L - sub + Math.floor(L / 3) };
+  p[K.atk] = attack + (L >= 30 ? 7 : 0) + (AMMO[w] ? at(AMMO[w])[1] : 0);
+  // Every skill of the class gets a level, 0 too: a missing one would be read as the default character's.
+  const fits = (list, table) => list.find(k => !table[k].weapon || table[k].weapon === type), order = SKILL_ORDER[cls].map(([k, n]) =>
+    [k === 'mastery' ? fits(c.passives.filter(x => PASSIVES[x].gives.includes('mastery')), PASSIVES) : k === 'final' ? fits(c.finals, SKILLS) : k, n]);
+  const all = [...c.skills, ...(c.finals || []), ...c.passives], lv = Object.fromEntries(all.map(k => [k, 0]));
+  spend(SKILL_ORDER[c.kind] || THIEF_ORDER[cls], 1 + 3 * (Math.min(L, 30) - 10), lv);
+  if (L >= 30) spend(order, 1 + 3 * (L - 30), lv);
+  p.skillLv = Object.fromEntries(all.map(k => [k, lv[k]]));
+  // What the stat window shows: passives included.
+  const extra = what => c.passives.filter(k => fits([k], PASSIVES)).reduce((s, k) => s + (lv[k] && PASSIVES[k].gives.includes(what) ? PASSIVES[k].table[lv[k] - 1][PASSIVES[k].gives.indexOf(what)] : 0), 0);
+  p.critRate += extra('rate'); p.critDmg += extra('dmg');
+  p.acc = Math.floor(['int', 'dex', 'luk'].reduce((s, k) => s + (K.acc[k] || 0) * p[k], K.acc.level * L + K.acc.base) + 1e-9) + extra('moreAcc') + (lv.nimble_body || 0);
+  if (!K.phys) { p.luk = BLANK.luk; p.buffOn = lv.meditation > 0; p.buffMatk = c.ownMeditation ? meditationMatk(Math.max(1, lv.meditation || 0)) : 25; }
+  return p;
+}
+
 const DEFAULT_PROFILES = {
   il_wizard: { ...BLANK, level: 50, int: 260, matk: 90, buffOn: true, buffMatk: 25, acc: 107, critRate: 7, critDmg: 27,
     skillLv: { energy_bolt: 2, magic_claw: 20, cold_beam: 30, thunder_bolt: 4 } },
   // Magic 198 (+18) = floor(190/2) + 85 + 18 in game. The party's Meditation has since gone from +18 to +25.
   cleric: { ...BLANK, level: 40, int: 190, matk: 85, buffOn: true, buffMatk: 25, acc: 86, critRate: 7, critDmg: 21,
     skillLv: { energy_bolt: 1, magic_claw: 20, holy_arrow: 28 } },
-  // Made-up level 50 examples: AP in the main stat beyond what a level 50 weapon needs, 7 Lesser scrolls on the weapon.
-  fighter: { ...BLANK, level: 50, weapon: 'sword2', str: 225, dex: 55, watk: 80, acc: 117, critRate: 10, critDmg: 20,
-    skillLv: { power_strike: 20, slash_blast: 20, sword_mastery: 20, rage: 30, precise_strikes: 15 } },
-  page: { ...BLANK, level: 50, weapon: 'blunt2', str: 225, dex: 55, watk: 82, acc: 97, critRate: 10, critDmg: 40,
-    skillLv: { power_strike: 20, slash_blast: 20, blunt_mastery: 20, page_fa_blunt: 30, precise_strikes: 15 } },
-  spearman: { ...BLANK, level: 50, weapon: 'polearm', str: 225, dex: 55, watk: 82, acc: 97, critRate: 10, critDmg: 20,
-    skillLv: { power_strike: 20, slash_blast: 20, polearm_mastery: 20, spearman_fa_polearm: 30, precise_strikes: 15 } },
-  hunter: { ...BLANK, level: 50, weapon: 'bow', dex: 227, str: 50, watk: 78, acc: 98, critRate: 35, critDmg: 35,
-    skillLv: { arrow_blow: 20, double_shot: 1, arrow_bomb: 30, bow_mastery: 20, critical_shot: 15 } },
-  crossbowman: { ...BLANK, level: 50, weapon: 'crossbow', dex: 237, str: 40, watk: 80, acc: 100, critRate: 25, critDmg: 55,
-    skillLv: { arrow_blow: 20, double_shot: 1, iron_arrow: 30, crossbow_mastery: 20, critical_shot: 15 } },
-  assassin: { ...BLANK, level: 50, weapon: 'claw', luk: 224, str: 4, dex: 60, watk: 66, acc: 106, critRate: 20, critDmg: 55,
-    skillLv: { lucky_seven: 20, drain: 0, claw_mastery: 20, critical_throw: 30 } },
-  bandit: { ...BLANK, level: 50, weapon: 'dagger', luk: 229, str: 4, dex: 55, watk: 75, acc: 105, critRate: 25, critDmg: 20,
-    skillLv: { double_stab: 20, savage_blow: 30, dagger_mastery: 20 } },
+  ...Object.fromEntries(Object.entries({ fighter: 'sword2', page: 'blunt2', spearman: 'polearm', fp_wizard: '', hunter: 'bow', crossbowman: 'crossbow',
+    assassin: 'claw', bandit: 'dagger' }).map(([c, w]) => [c, typical(c, 50, w)])),
 };
 
 const DEFAULTS = {
   cls: 'il_wizard', ...structuredClone(DEFAULT_PROFILES.il_wizard), profiles: structuredClone(DEFAULT_PROFILES),
   sims: 1000, aoeTargets: 1, showBosses: false, minLv: '', maxLv: '', minHp: 0,
-  mobsCsv: DEFAULT_MOBS_CSV, sortKey: 'expPerCast', sortDir: -1, noteClosed: false,
+  mobsCsv: DEFAULT_MOBS_CSV, sortKey: 'expPerCast', sortDir: -1, noteClosed: false, dotMode: 'total', before: null,
 };
 
 const STORE_KEY = 'msc-mage-calc-v10';
@@ -628,6 +702,13 @@ const FORMULAS = {
     'Iron Arrow: x0.8 for every monster already passed; each monster is given the average of the line',
     'Not included: Axe Mastery bleed, Rush, Power Knockback, and the weaker hit archers do at point-blank range',
   ],
+  dot: [
+    'Burn (Fire Arrow) and poison (Poison Breath): total = DoT Basic Attack / 100 * MagicTotal * (1 + INT / 125), split over one tick a second (3 and 5 ticks)',
+    '  Guides disagree whether the number in the skill text is that total or the damage of every tick: choose in the simulation settings',
+    '  No mastery and no M.DEF; can crit; x1.25 on weak monsters, none on resistant or immune ones; divided by (1 + Gap * 0.05) for a higher-level target',
+    '  A new cast restarts the time left and does not stack. Casts are taken to be 0.81 seconds apart, and the first tick comes after a second (assumed)',
+    '  No more casts are counted once the burn or poison already on the monster will finish it (assumed: it can kill)',
+  ],
   common: [
     'Defense: hit = Raw * 100 / (DEF + 100), with M.DEF for spells and W.DEF for weapon skills',
     'Element: weak x1.25, strong (resistant) x0.75, immune x0, neutral x1',
@@ -641,7 +722,8 @@ const FORMULAS = {
     'Attack speed is not included: this is EXP per use of a skill, not per second',
   ],
 };
-const formulas = () => [...FORMULAS[isPhys() ? 'phys' : 'magic'], ...FORMULAS.common];
+const hasDot = () => CLASSES[state.cls].skills.some(k => SKILLS[k].dot);
+const formulas = () => [...FORMULAS[isPhys() ? 'phys' : 'magic'], ...(hasDot() ? FORMULAS.dot : []), ...FORMULAS.common];
 
 // Monster image files: img/<file>
 const MOB_IMG = { 'Snail': '2.gif', 'Blue Snail': '3.gif', 'Shroom': '4.gif', 'Stump': '6.gif', 'Pig': '8.gif', 'Orange Mushroom': '9.gif', 'Ribbon Pig': '10.gif', 'Dark Stump': '11.gif', 'Axe Stump': '15.gif', 'Horny Mushroom': '19.gif', 'Dark Axe Stump': '20.gif', 'Ligator': '29.gif', 'Fire Boar': '30.gif', 'Jr. Wraith': '32.gif', 'Tortie': '41.gif', 'Wraith': '43.gif', 'Croco': '46.gif', 'Wild Kargo': '51.gif', 'Rocky Mask': '64.png', 'Slime': '7.gif', 'Jr. Necki': '18.gif', 'Stone Golem': '48.gif', 'Tauromacis': '52.gif', 'Glowshroom': '54.png', 'Rotten Mushroom': '62.png', 'Bubbling': '14.gif', 'Blue Mushroom': '16.gif', 'Wild Boar': '22.gif', 'Curse Eye': '31.gif', 'Lorang': '36.gif', 'Clang': '44.gif', 'Raffle': '55.png', 'Aqumander': '57.png', 'Rafflesia': '59.png', 'Myewood': '61.png', 'Sporewood': '63.png', 'Rotten Mushmom': '700003.png', 'Mano': '700004.gif', 'Shade': '700006.png', 'Stumpy': '700007.png', 'King Clang': '700009.png', 'Red Snail': '5.gif', 'Octopus': '12.gif', 'Stirge': '17.png', 'Ghost Stump': '39.png', 'Copper Drake': '40.gif', 'Drake': '45.gif', 'Red Drake': '50.gif', 'Golden Stirge': '56.png', 'Skeledog': '65.png', 'Mummydog': '66.png', 'Skeleton Soldier': '67.png', 'Officer Skeleton': '68.png', 'Commander Skeleton': '69.png', 'Mushmom': '700000.gif', 'Jr. Balrog': '700001.gif', 'Green Mushroom': '13.gif', 'Zombie Mushroom': '21.gif', 'Evil Eye': '23.gif', 'Lupin': '35.gif', 'Cold Eye': '37.gif', 'Zombie Lupin': '38.gif', 'Malady': '47.png', 'Echopus': '58.png', 'Duskmander': '60.png', 'Zombie Mushmom': '700002.gif', 'Dark Stone Golem': '49.gif', 'Taurospear': '53.gif', 'Wooden Mask': '42.png', 'Jr. Boogie 1': '33.gif', 'Jr. Boogie 2': '34.gif', 'Iron Hog': '24.gif', 'Fairy 2': '26.gif', 'Fairy 3': '27.gif', 'Fairy 4': '28.gif' };
@@ -758,8 +840,8 @@ function passiveSum(what) { return passives().reduce((s, k) => s + (passiveRow(k
 function skillRow(key, level = state.skillLv[key]) {
   const lv = level | 0;
   if (lv <= 0) return null;
-  const sk = SKILLS[key], n = Math.min(lv, sk.table.length), [mp, atk, x] = sk.table[n - 1];
-  return isPhys() ? { lv: n, mp, atk, hits: x } : { lv: n, mp, atk, mastery: x, hits: sk.hits };
+  const sk = SKILLS[key], n = Math.min(lv, sk.table.length), [mp, atk, x, dotAtk = 0, chance = 100] = sk.table[n - 1];
+  return isPhys() ? { lv: n, mp, atk, hits: x } : { lv: n, mp, atk, mastery: x, hits: sk.hits, dotAtk, chance };
 }
 const masteryFactor = lv => (lv / 10 + 0.1) * 0.7;
 
@@ -778,7 +860,7 @@ function hitModel(key, s = stats(), lv = state.skillLv[key]) {
   const row = skillRow(key, lv);
   if (!row) return null;
   const sk = SKILLS[key], K = row.atk / 100;
-  let m, forms;
+  let m, forms, dot = null;
   if (isPhys()) {
     m = sk.m ?? masteryFactor(s.mastery);
     const KW = K * s.atk;
@@ -789,17 +871,19 @@ function hitModel(key, s = stats(), lv = state.skillLv[key]) {
   } else {
     m = masteryFactor(row.mastery);
     // INT adds half a Magic point each, so the gain per INT uses INT / 2 without rounding (smooth).
-    const SM = K * Math.max(0, (s.smooth ? s.main / 2 : Math.floor(s.main / 2)) + s.atk);
+    const magic = Math.max(0, (s.smooth ? s.main / 2 : Math.floor(s.main / 2)) + s.atk), SM = K * magic;
     forms = [{ p: 1, base: SM * (1 + s.main * m / 125), roll: SM * s.main * (1 - m) / 125, roll2: 0 }];
+    if (sk.dot) dot = { ...sk.dot, chance: row.chance / 100, tick: row.dotAtk / 100 * magic * (1 + s.main / 125) / (state.dotMode === 'tick' ? 1 : sk.dot.ticks) };
   }
-  return { ...row, m, forms, min: Math.min(...forms.map(f => f.base)), max: Math.max(...forms.map(f => f.base + f.roll + f.roll2)),
+  return { ...row, m, forms, dot, min: Math.min(...forms.map(f => f.base)), max: Math.max(...forms.map(f => f.base + f.roll + f.roll2)),
     avg: forms.reduce((a, f) => a + f.p * (f.base + (f.roll + f.roll2) / 2), 0) };
 }
 
-// Exact average damage of one cast on a lone monster before monster modifiers, crits included.
+// Exact average damage of one cast on a lone monster before monster modifiers, crits and a full burn included.
 function avgCastRaw(key, o = {}, lv = state.skillLv[key]) {
   const s = { ...stats(), ...o }, h = hitModel(key, s, lv);
-  return h ? h.hits * (SKILLS[key].arrows || 1) * h.avg * (1 + Math.min(s.rate, 100) / 100 * s.dmg / 100) : 0;
+  const dot = h?.dot ? h.dot.tick * h.dot.ticks * h.dot.chance : 0;
+  return h ? (h.hits * (SKILLS[key].arrows || 1) * h.avg + dot) * (1 + Math.min(s.rate, 100) / 100 * s.dmg / 100) : 0;
 }
 
 // Chance that one hit lands. Without an Accuracy value misses are ignored.
@@ -826,10 +910,33 @@ function attackOn(mob, key, s, lv, targets) {
   for (const f of h.forms) for (const [p, d] of ig ? [[1 - ig, guard], [ig, 1]] : [[1, guard]]) {
     forms.push({ p: f.p * p, lo: f.base * mult * d, span: f.roll * mult * d, span2: f.roll2 * mult * d });
   }
-  return { forms, lines: h.hits, whole: Math.floor(times), part: times % 1,
+  const elem = elemMult(mob, sk.element);
+  const dot = h.dot && elem >= 1 ? { ...h.dot, tick: h.dot.tick * elem / (1 + Math.max(0, mob.lvl - s.level) * 0.05) } : null;
+  return { forms, dot, lines: h.hits, whole: Math.floor(times), part: times % 1,
     avg: forms.reduce((a, f) => a + f.p * (f.lo + (f.span + f.span2) / 2), 0) * h.hits * times };
 }
 const pickForm = (forms, u) => { let i = 0; while (i < forms.length - 1 && u >= forms[i].p) u -= forms[i++].p; return forms[i]; };
+
+// Burn or poison on one monster during a kill, in seconds from the first cast. tick(i) = damage of tick number i.
+// A new cast restarts the time left; the ticks keep coming once a second.
+const CAST_SECONDS = 0.81;
+function dotClock(dot, tick) {
+  let start = -1, end = 0, done = 0, first = 0;
+  const due = t => Math.floor(Math.min(t, end) - start + 1e-6);
+  return {
+    apply(t) { if (start < 0) { start = t; done = 0; } end = t + dot.ticks; },
+    until(t) {
+      let x = 0;
+      if (start < 0) return x;
+      for (const n = due(t); done < n; done++) x += tick(first + done);
+      if (t >= end) { first += done; start = -1; }
+      return x;
+    },
+    left() { let x = 0; if (start >= 0) for (let i = done; i < due(end); i++) x += tick(first + i); return x; },
+    count() { return first + (start < 0 ? 0 : due(end)); },
+  };
+}
+const tickDamage = x => Math.max(1, Math.min(99999, Math.trunc(x)));
 
 // The attacks behind an option { key, fa, targets }: the skill, and Final Attack when it is used.
 function attacksOf(mob, o, s, lv = state.skillLv[o.key], faLv) {
@@ -850,33 +957,44 @@ function statGains(key) {
 }
 
 // Simulate kills with an option { key, fa, targets }; returns average casts to kill, average damage per cast,
-// and how often a monster is met with a Final Attack ready.
+// how often a monster is met with a Final Attack ready, and how often burn or poison finishes it after the last cast.
 function simulate(mob, o, n) {
   const s = stats(), hit = hitChance(mob, s), c = s.rate / 100, d = s.dmg / 100, { main, fin } = attacksOf(mob, o, s);
-  const avgCast = (fin ? main.avg * (1 - FINAL_SHARE) + fin.avg * FINAL_SHARE : main.avg) * (1 + c * d) * hit;
+  const direct = (fin ? main.avg * (1 - FINAL_SHARE) + fin.avg * FINAL_SHARE : main.avg) * (1 + c * d) * hit, dot = main.dot;
+  // In a long fight burn or poison ticks once a second while it is on.
+  const avgCast = direct + (dot ? dot.tick * (1 + c * d) * CAST_SECONDS * (1 - (1 - dot.chance * hit) ** (dot.ticks / CAST_SECONDS)) : 0);
   if (!(avgCast > 0)) return { casts: Infinity, avgCast: 0 };
   // Very large HP pools: analytic estimate is accurate and far cheaper.
   if (mob.hp / Math.max(avgCast, 1) > 60) return { casts: mob.hp / avgCast + 0.5, avgCast };
-  let total = 0, ready = 0, charged = false;   // a Final Attack that is ready stays ready for the next monster
+  let total = 0, ticks = 0, byDot = 0, ready = 0, charged = false;   // a Final Attack that is ready stays ready for the next monster
   for (let k = 0; k < n; k++) {
     let hp = mob.hp, casts = 0;
     if (charged) ready++;
+    const rolled = [], clock = dot && dotClock(dot, i => rolled[i] ??= tickDamage(dot.tick * (Math.random() < c ? 1 + d : 1)));
     while (hp > 0) {
-      casts++;
+      const now = casts++ * CAST_SECONDS;
+      if (clock) hp -= clock.until(now);
+      let landed = false;
       const a = charged ? fin : main;
       charged = fin !== null && !charged && Math.random() < FINAL_RATE;
       const f = a.forms.length > 1 ? pickForm(a.forms, Math.random()) : a.forms[0];
       const hits = a.lines * (a.whole + (a.part && Math.random() < a.part ? 1 : 0));
       for (let i = 0; i < hits && hp > 0; i++) {
         if (hit < 1 && Math.random() >= hit) continue;
+        landed = true;
         let x = f.lo + Math.random() * f.span + (f.span2 ? Math.random() * f.span2 : 0);
         if (Math.random() < c) x *= 1 + d;
-        hp -= Math.max(1, Math.min(99999, Math.trunc(x)));
+        hp -= tickDamage(x);
+      }
+      if (clock && hp > 0) {
+        if (landed && Math.random() < dot.chance) clock.apply(now);
+        if (clock.left() >= hp) { byDot++; break; }
       }
     }
     total += casts;
+    if (clock) ticks += clock.count();
   }
-  return { casts: total / n, avgCast, ready: ready / n };
+  return { casts: total / n, avgCast: dot ? direct + dot.tick * (1 + c * d) * ticks / total : avgCast, ready: ready / n, byDot: byDot / n };
 }
 
 // Only the wizard can put points in Meditation; a cleric gets it from a party member.
@@ -937,21 +1055,32 @@ function killCasts(mob, o, change = {}, lv, faLv) {
   const s = { ...stats(), ...change }, { main, fin } = attacksOf(mob, o, s, lv, faLv), out = new Uint8Array(KILL_SAMPLES);
   if (!main) return out.fill(KILL_MAX_CASTS + 1);
   const most = a => a ? a.lines * Math.ceil(a.whole + a.part) : 0;
-  // Per cast: Final Attack ready next, form, extra hit. Per hit: two damage rolls and one that decides crit, hit or miss.
-  const per = 3 + 3 * Math.max(most(main), most(fin)), perKill = 1 + KILL_MAX_CASTS * per, rolls = killRolls(KILL_SAMPLES * perKill);
+  // Per cast: Final Attack ready next, form, extra hit, then per hit two damage rolls and one that decides crit, hit or miss.
+  // Burn and poison: one more roll per cast (applied or not), and one per tick after all the casts.
+  const dot = main.dot, per = 3 + 3 * Math.max(most(main), most(fin)) + (dot ? 1 : 0), ticksAt = 1 + KILL_MAX_CASTS * per;
+  const perKill = ticksAt + (dot ? Math.ceil(KILL_MAX_CASTS * CAST_SECONDS) + dot.ticks : 0), rolls = killRolls(KILL_SAMPLES * perKill);
   const hit = hitChance(mob, s), crit = hit * Math.min(s.rate, 100) / 100, d = 1 + s.dmg / 100;
   for (let n = 0; n < KILL_SAMPLES; n++) {
     let hp = mob.hp, casts = 0, at = n * perKill, charged = fin !== null && rolls[at] < (o.ready ?? FINAL_SHARE);
+    const from = at + ticksAt, clock = dot && dotClock(dot, i => tickDamage(dot.tick * (rolls[from + i] < s.rate / 100 ? d : 1)));
     for (at++; hp > 0 && casts <= KILL_MAX_CASTS; at += per) {
       casts++;
       if (casts > KILL_MAX_CASTS) break;
+      const now = (casts - 1) * CAST_SECONDS;
+      if (clock) hp -= clock.until(now);
+      let landed = false;
       const a = charged ? fin : main;
       charged = fin !== null && !charged && rolls[at] < FINAL_RATE;
       const f = pickForm(a.forms, rolls[at + 1]), hits = a.lines * (a.whole + (rolls[at + 2] < a.part ? 1 : 0));
       for (let k = 0, i = at + 3; k < hits; k++, i += 3) {
         if (rolls[i + 2] >= hit) continue;
+        landed = true;
         const x = (f.lo + rolls[i] * f.span + rolls[i + 1] * f.span2) * (rolls[i + 2] < crit ? d : 1);
-        hp -= Math.max(1, Math.min(99999, Math.trunc(x)));
+        hp -= tickDamage(x);
+      }
+      if (clock && hp > 0) {
+        if (landed && rolls[at + per - 1] < dot.chance) clock.apply(now);
+        if (clock.left() >= hp) break;
       }
     }
     out[n] = casts;
@@ -1013,7 +1142,9 @@ function oneCastFewerText(mob) {
   if (!r) return [`${mob.name}:`, ...hitText(mob), ...(mob.best ? ['יותר מדי הטלות להריגה, אין טעם לספור הטלה אחת פחות.'] : [])].join('\n');
   const pct = v => (v > 0.995 && v < 1 ? 'ב-99' : v > 0 && v < 0.005 ? 'בפחות מ-1' : 'ב-' + Math.round(v * 100)) + '%';
   const casts = n => n === 1 ? 'הטלה אחת' : `${n} הטלות`;
-  const head = [`${mob.name} עם ${optionName(r.best)}:`, ...hitText(mob)];
+  const dot = SKILLS[r.best.key].dot;
+  const head = [`${mob.name} עם ${optionName(r.best)}:`, ...hitText(mob),
+    ...(r.best.byDot >= 0.01 ? [`${pct(r.best.byDot)} מההריגות ה-${dot.name} מסיים אותה אחרי ההטלה האחרונה, אז אפשר כבר לעבור למפלצת הבאה.`] : [])];
   if (r.sure <= 1) return [...head, `מתה בהטלה אחת ${pct(r.share)} מההריגות. עוד נזק כמעט לא יעזור כאן.`].join('\n');
   const need = (n, text) => n ? text(n) : 'לא מספיק לבד', K = kind();
   return [...head, `היום: עד ${casts(r.sure)} ${pct(r.share)} מההריגות, עד ${casts(r.sure - 1)} ${pct(r.shareLess)}.`, '',
@@ -1108,7 +1239,7 @@ function render() {
       <td class="num wide mid">${fmt(r.hp)}</td>
       <td class="num wide mid">${r.def}</td>
       <td class="num wide">${fmt(r.exp)}</td>
-      <td class="for-magic wide">${tags(r)}</td>
+      <td class="for-magic wide elems">${tags(r)}</td>
       <td title="${esc(skillTooltip(r))}">${r.tied ? `<span class="skill either">Either</span>`
         : r.bestSkill ? `<span class="skill ${r.bestSkill}">${optionName(r.best).replace('+ ', '+&nbsp;')}${r.best.targets > 1 ? ' ×' + r.best.targets : ''}</span>` : '—'}</td>
       <td class="num wide mid">${fmt(r.avgCast)}</td>
@@ -1171,11 +1302,13 @@ function renderDerived() {
   const cls = CLASSES[state.cls], K = kind(), phys = isPhys(), s = stats();
   document.body.dataset.kind = phys ? 'phys' : 'magic';
   document.body.toggleAttribute('data-aoe', cls.skills.some(k => reach(SKILLS[k]) > 1));
+  document.body.toggleAttribute('data-dot', hasDot());
   document.querySelectorAll('.main-name').forEach(el => el.textContent = mainName());
   const same = k => k === 'skillLv' ? JSON.stringify(Object.entries(state.skillLv).sort()) === JSON.stringify(Object.entries(DEFAULT_PROFILES[state.cls].skillLv).sort())
     : state[k] === DEFAULT_PROFILES[state.cls][k];
   $('exampleNote').hidden = state.noteClosed || !PLAYER_KEYS.filter(k => k !== 'potion' && !k.startsWith('what')).every(same);
 
+  renderFill();
   const sum = parts => parts.join(' + ').replace(/\+ -/g, '- ');
   const lines = [];
   if (phys) {
@@ -1219,10 +1352,42 @@ function renderDerived() {
   $('skillDerived').textContent = [...cls.skills, ...(finalKey() ? [finalKey()] : [])].map(k => {
     const r = hitModel(k);
     if (!r) return `${SKILLS[k].name}: לא נלמד`;
+    const dot = r.dot && `\n  ${r.dot.name} ${Math.round(r.dot.tick)} ×${r.dot.ticks}${r.dot.chance < 1 ? `, ${Math.round(r.dot.chance * 100)}% chance` : ''}`;
     const info = phys ? `Damage ${r.atk}%` : `ATK ${r.atk}, Mastery ${r.mastery}`;
-    return `${SKILLS[k].name} Lv${r.lv}: ${info}, MP ${r.mp}\n  raw ${Math.round(r.min)}–${Math.round(r.max)}${r.hits > 1 ? ' per hit ×' + r.hits : SKILLS[k].arrows ? ' per arrow ×' + SKILLS[k].arrows : ''}`;
+    return `${SKILLS[k].name} Lv${r.lv}: ${info}, MP ${r.mp}\n  raw ${Math.round(r.min)}–${Math.round(r.max)}${r.hits > 1 ? ' per hit ×' + r.hits : SKILLS[k].arrows ? ' per arrow ×' + SKILLS[k].arrows : ''}${dot || ''}`;
   }).join('\n');
   $('formulaBox').textContent = formulas().join('\n');
+  // What a tick looks like either way, so that one look in the game settles it.
+  const dk = cls.skills.find(k => SKILLS[k].dot && skillRow(k));
+  if (dk) {
+    const { tick, ticks, name } = hitModel(dk).dot, one = state.dotMode === 'tick' ? tick / ticks : tick;
+    $('dotHint').textContent = `המדריכים חלוקים. אם כל מכת ${name} במשחק היא בערך ${Math.round(one)}, זה סך הכול. אם בערך ${Math.round(one * ticks)}, זה לכל שנייה`;
+  } else $('dotHint').textContent = 'המדריכים חלוקים';
+}
+
+// ---------- Automatic fill ----------
+const player = () => structuredClone(Object.fromEntries(PLAYER_KEYS.map(k => [k, state[k]])));
+const samePlayer = (a, b, skip = []) => PLAYER_KEYS.every(k => skip.includes(k) || (k === 'skillLv'
+  ? Object.keys({ ...a[k], ...b[k] }).every(s => (a[k][s] | 0) === (b[k][s] | 0)) : a[k] === b[k]));
+function setPlayer(p) { Object.assign(state, structuredClone(p)); buildInputs(); fillInputs(); wireSkills(); renderDerived(); run(); saveState(); }
+function fillTypical() {
+  const now = player(), old = state.before?.cls === state.cls ? state.before : null;
+  // Filling again after changing the level or the weapon keeps the numbers from before the first fill.
+  if (!old || !samePlayer(now, old.filled, ['level', 'weapon'])) state.before = { cls: state.cls, player: now };
+  state.before.filled = typical(state.cls, +state.level || 1, state.weapon);
+  closeSheet(); setPlayer(state.before.filled);
+}
+function unfill() {
+  const now = player(), { cls, player: back } = state.before;
+  state.before = { cls, player: now, filled: back };
+  closeSheet(); setPlayer(back);
+}
+function renderFill() {
+  const L = Math.max(TYPICAL_MIN, Math.min(200, +state.level || 1));
+  $('fillBtn').textContent = `מילוי אוטומטי: דמות טיפוסית ברמה ${L}`;
+  $('unfillBtn').hidden = state.before?.cls !== state.cls;
+  const typicalNow = samePlayer(player(), typical(state.cls, L, state.weapon));
+  $('fillNote').textContent = typicalNow ? `זו דמות טיפוסית לפי המדריכים, עם ציוד פשוט. תקנו קודם את ${isPhys() ? 'Weapon Attack' : 'Magic Attack'}, ${mainName()} ורמות הסקילים.` : '';
 }
 
 function renderGains(key) {
@@ -1230,7 +1395,7 @@ function renderGains(key) {
   if (!key) { box.innerHTML = ''; return; }
   const g = statGains(key);
   const k = v => (v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'k';
-  const about = `תוספת לנזק הממוצע של הטלת ${SKILLS[key].name}, לפני הגנת המפלצת ואלמנט. מחושב מהנוסחה, כולל קריטי.`;
+  const about = `תוספת לנזק הממוצע של הטלת ${SKILLS[key].name}, לפני הגנת המפלצת ואלמנט. מחושב מהנוסחה, כולל קריטי${SKILLS[key].dot ? ` ו-${SKILLS[key].dot.name} מלא` : ''}.`;
   const chip = (label, stat, scrolls, note = '') => {
     const gain = `+1 ${label} = <b>+${g[stat].toFixed(2)}</b> damage`;
     if (!scrolls) return `<span title="${esc([about, ...(note ? [note] : []), '', 'אין לנו עדיין מחירי מגילות לסטט הזה.'].join('\n'))}">${gain}<small>no scroll prices yet</small></span>`;
@@ -1345,6 +1510,7 @@ function fillInputs() {
   $('buffOn').checked = !!state.buffOn;
   document.querySelectorAll('[data-potion]').forEach(el => el.checked = el.dataset.potion === state.potion);
   $('showBosses').checked = !!state.showBosses;
+  $('dotMode').value = state.dotMode;
   $('mobsCsv').value = state.mobsCsv;
   document.querySelectorAll('[data-skill]').forEach(el => el.value = state.skillLv[el.dataset.skill] ?? 0);
 }
@@ -1363,6 +1529,9 @@ function wire() {
     document.querySelectorAll('[data-potion]').forEach(o => o.checked = o.dataset.potion === state.potion);
     scheduleRun();
   }));
+  $('dotMode').addEventListener('change', e => { state.dotMode = e.target.value; scheduleRun(); });
+  $('fillBtn').addEventListener('click', fillTypical);
+  $('unfillBtn').addEventListener('click', unfill);
   $('showBosses').addEventListener('change', e => { state.showBosses = e.target.checked; saveState(); renderDerived(); render(); });
   $('cls').addEventListener('change', e => { closeSheet(); storeProfile(); loadProfile(e.target.value); buildInputs(); fillInputs(); wireSkills(); scheduleRun(); });
   // Masteries and Final Attack depend on the weapon, so their boxes change with it.
@@ -1438,7 +1607,8 @@ function exportData() {
       skills: Object.fromEntries([...cls.skills, ...(finalKey() ? [finalKey()] : [])].map(k => {
         const r = hitModel(k);
         return [SKILLS[k].name, r ? { level: r.lv, [phys ? 'damagePct' : 'basicAttack']: r.atk, ...(phys ? {} : { mastery: r.mastery }), mp: r.mp,
-          hitsPerCast: r.hits, rawMin: Math.round(r.min), rawMax: Math.round(r.max) } : { level: 0 }];
+          hitsPerCast: r.hits, rawMin: Math.round(r.min), rawMax: Math.round(r.max),
+          ...(r.dot ? { [r.dot.name]: { perTick: Math.round(r.dot.tick), ticks: r.dot.ticks, chancePct: Math.round(r.dot.chance * 100), skillTextRead: state.dotMode === 'tick' ? 'per tick' : 'total' } } : {}) } : { level: 0 }];
       }).concat(passives().map(k => [PASSIVES[k].name, { level: state.skillLv[k] | 0, ...passiveRow(k) }]))),
     },
     damageGainPerPoint: main ? (g => ({ skill: SKILLS[main].name, [mainName()]: g.main, [K.atkName]: g.atk, ...(phys ? { [K.subName]: g.sub } : {}), critRate: g.rate, critDamage: g.dmg }))(statGains(main)) : null,
